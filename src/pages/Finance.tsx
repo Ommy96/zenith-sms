@@ -112,7 +112,7 @@ export default function Finance() {
       <div className="grid gap-3 md:grid-cols-4">
         <StatCard icon={<FileText className="h-4 w-4" />} label="Billed" value={<Money amount={stats.billed} />} />
         <StatCard icon={<TrendingUp className="h-4 w-4" />} label="Collected" value={<Money amount={stats.collected} />} accent="text-green-600" />
-        <StatCard icon={<Banknote className="h-4 w-4" />} label="Outstanding" value={<Money amount={stats.outstanding} />} accent="text-amber-600" />
+        <StatCard icon={<Banknote className="h-4 w-4" />} label="Outstanding" value={<Money amount={stats.outstanding} />} accent="text-warning" />
         <StatCard icon={<AlertCircle className="h-4 w-4" />} label="Overdue invoices" value={stats.overdueCount} accent="text-destructive" />
       </div>
 

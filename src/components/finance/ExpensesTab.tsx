@@ -152,7 +152,7 @@ export function ExpensesTab({ tenantId, canManage, canApprove }: { tenantId: str
         </CardContent></Card>
         <Card><CardContent className="p-4">
           <div className="text-xs text-muted-foreground">Pending approval</div>
-          <div className="text-2xl font-bold mt-1 text-amber-600"><Money amount={totals.pending} /></div>
+          <div className="text-2xl font-bold mt-1 text-warning"><Money amount={totals.pending} /></div>
         </CardContent></Card>
       </div>
 

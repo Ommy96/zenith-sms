@@ -109,7 +109,7 @@ export function BursarDashboard({ tenantId }: { tenantId: string }) {
       <div className="grid gap-3 md:grid-cols-4">
         <Kpi icon={<Receipt className="h-4 w-4" />} label="Today" value={<Money amount={metrics.todayCol} />} sub="collected" />
         <Kpi icon={<TrendingUp className="h-4 w-4" />} label="Last 7 days" value={<Money amount={metrics.weekCol} />} sub="collected" accent="text-emerald-600" />
-        <Kpi icon={<Banknote className="h-4 w-4" />} label="Outstanding" value={<Money amount={metrics.outstanding} />} sub={`${metrics.rate}% collection rate`} accent="text-amber-600" />
+        <Kpi icon={<Banknote className="h-4 w-4" />} label="Outstanding" value={<Money amount={metrics.outstanding} />} sub={`${metrics.rate}% collection rate`} accent="text-warning" />
         <Kpi icon={<AlertTriangle className="h-4 w-4" />} label="Defaulters" value={metrics.defaulters.length} sub="students with balance" accent="text-destructive" />
       </div>
 
@@ -129,7 +129,7 @@ export function BursarDashboard({ tenantId }: { tenantId: string }) {
                   </div>
                   <div className="h-1.5 rounded bg-muted overflow-hidden">
                     <div
-                      className={`h-full ${k === "current" ? "bg-emerald-500" : k === "90+" ? "bg-destructive" : "bg-amber-500"}`}
+                      className={`h-full ${k === "current" ? "bg-emerald-500" : k === "90+" ? "bg-destructive" : "bg-warning"}`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>

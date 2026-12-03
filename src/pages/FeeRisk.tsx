@@ -29,7 +29,7 @@ interface RiskRow {
 
 const bandColor: Record<string, string> = {
   high: "bg-destructive/15 text-destructive border-destructive/30",
-  medium: "bg-amber-500/15 text-amber-600 border-amber-500/30 dark:text-amber-400",
+  medium: "bg-warning/15 text-warning border-warning/30",
   low: "bg-emerald-500/15 text-emerald-600 border-emerald-500/30 dark:text-emerald-400",
 };
 
@@ -103,7 +103,7 @@ export default function FeeRisk() {
         </CardContent></Card>
         <Card><CardContent className="p-4">
           <p className="text-xs text-muted-foreground">Medium risk</p>
-          <p className="text-2xl font-bold text-amber-500">{summary.medium}</p>
+          <p className="text-2xl font-bold text-warning">{summary.medium}</p>
         </CardContent></Card>
         <Card><CardContent className="p-4">
           <p className="text-xs text-muted-foreground">Low risk</p>

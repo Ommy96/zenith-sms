@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Check, Moon, Sun } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -54,15 +53,6 @@ export function TopographicBackdrop() {
         <path d="M-200 625C20 415 350 690 595 550S950 470 1140 630s185-35 280-100" />
       </g>
     </svg>
-  );
-}
-
-export function GoogleScaffoldButton() {
-  return (
-    <Button type="button" variant="outline" className="h-11 w-full" onClick={() => toast.info("Google sign-in not yet configured", { duration: 4000 })}>
-      <span className="font-semibold" aria-hidden="true">G</span>
-      Continue with Google
-    </Button>
   );
 }
 

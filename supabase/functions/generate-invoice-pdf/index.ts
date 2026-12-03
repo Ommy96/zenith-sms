@@ -12,7 +12,7 @@ const corsHeaders = {
 };
 
 const COLORS = {
-  amber: rgb(0.851, 0.467, 0.024), amberSoft: rgb(0.992, 0.957, 0.886),
+  brand: rgb(0.486, 0.227, 0.929), brandSoft: rgb(0.929, 0.914, 0.996), cyanSoft: rgb(0.812, 0.980, 0.996), warnSoft: rgb(0.996, 0.976, 0.765), warnText: rgb(0.522, 0.302, 0.055),
   ink: rgb(0.102, 0.122, 0.157), secondary: rgb(0.290, 0.310, 0.345), muted: rgb(0.420, 0.400, 0.350),
   border: rgb(0.898, 0.898, 0.878), tableHead: rgb(0.961, 0.961, 0.941), rowAlt: rgb(0.980, 0.980, 0.969),
   successSoft: rgb(0.878, 0.973, 0.941), successText: rgb(0.024, 0.373, 0.275),
@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
     const center = (v: string, yy: number, size: number, f = font, color = COLORS.ink) => text(v, (PAGE.width - f.widthOfTextAtSize(v, size)) / 2, yy, { size, f, color });
     const right = (v: string, r: number, yy: number, size = 9, f = font, color = COLORS.ink) => text(v, r - f.widthOfTextAtSize(v, size), yy, { size, f, color });
 
-    // Header: logo or monogram, school name, contacts, amber rule.
+    // Header: logo or monogram, school name, contacts, brand rule.
     let logo = false;
     if (tenant?.logo_url) {
       try {
@@ -80,14 +80,14 @@ Deno.serve(async (req) => {
     const schoolName = tenant?.name || 'School';
     if (!logo) {
       const mark = schoolName.trim().split(/\s+/).slice(0, 2).map((p: string) => p[0]).join('').toUpperCase();
-      page.drawCircle({ x: PAGE.width / 2, y: y - 31, size: 31, color: COLORS.amberSoft });
-      center(mark, y - 38, 20, bold, COLORS.amber); y -= 74;
+      page.drawCircle({ x: PAGE.width / 2, y: y - 31, size: 31, color: COLORS.brandSoft });
+      center(mark, y - 38, 20, bold, COLORS.brand); y -= 74;
     }
-    center(schoolName, y, 24, bold, COLORS.amber); y -= 19;
+    center(schoolName, y, 24, bold, COLORS.brand); y -= 19;
     const contact = [tenant?.address, tenant?.phone, tenant?.email].filter(Boolean).join('  ·  ');
     if (contact) center(fit(contact, W, 10), y, 10, font, COLORS.muted);
     y -= 20;
-    page.drawLine({ start: { x: PAGE.margin, y }, end: { x: PAGE.width - PAGE.margin, y }, thickness: 1, color: COLORS.amber });
+    page.drawLine({ start: { x: PAGE.margin, y }, end: { x: PAGE.width - PAGE.margin, y }, thickness: 1, color: COLORS.brand });
     y -= 29;
 
     // Title row with status chip.
@@ -96,7 +96,7 @@ Deno.serve(async (req) => {
     const status = String(inv.status || 'draft');
     const label = status === 'written_off' ? 'Voided' : status.charAt(0).toUpperCase() + status.slice(1);
     const [bg, fg] = status === 'paid' ? [COLORS.successSoft, COLORS.successText] : status === 'overdue' ? [COLORS.dangerSoft, COLORS.dangerText]
-      : status === 'partial' ? [COLORS.amberSoft, COLORS.amber] : status === 'issued' ? [COLORS.infoSoft, COLORS.infoText] : [COLORS.neutralSoft, COLORS.neutralText];
+      : status === 'partial' ? [COLORS.warnSoft, COLORS.warnText] : status === 'issued' ? [COLORS.infoSoft, COLORS.infoText] : [COLORS.neutralSoft, COLORS.neutralText];
     const cw = bold.widthOfTextAtSize(label, 9) + 18;
     page.drawRectangle({ x: PAGE.width - PAGE.margin - cw, y: y - 5, width: cw, height: 19, color: bg });
     text(label, PAGE.width - PAGE.margin - cw + 9, y + 1, { size: 9, f: bold, color: fg });
@@ -104,7 +104,7 @@ Deno.serve(async (req) => {
 
     // Bill-to card + dates.
     const cardH = 92;
-    page.drawRectangle({ x: PAGE.margin, y: y - cardH, width: W, height: cardH, color: COLORS.amberSoft });
+    page.drawRectangle({ x: PAGE.margin, y: y - cardH, width: W, height: cardH, color: COLORS.cyanSoft });
     const st = inv.students as any;
     text('BILL TO', PAGE.margin + 16, y - 20, { size: 8, f: bold, color: COLORS.muted });
     text([st?.first_name, st?.middle_name, st?.last_name].filter(Boolean).join(' '), PAGE.margin + 16, y - 38, { size: 12.5, f: bold, max: 260 });
@@ -154,15 +154,15 @@ Deno.serve(async (req) => {
       text(k, PAGE.width - PAGE.margin - 230, y, { size: 10, f: strong ? bold : font, color: strong ? COLORS.ink : COLORS.muted });
       right(fmt(v), PAGE.width - PAGE.margin - 8, y, 10, strong ? bold : font); y -= 18;
     });
-    page.drawRectangle({ x: PAGE.width - PAGE.margin - 240, y: y - 12, width: 240, height: 30, color: COLORS.amberSoft });
+    page.drawRectangle({ x: PAGE.width - PAGE.margin - 240, y: y - 12, width: 240, height: 30, color: COLORS.cyanSoft });
     text('Balance due', PAGE.width - PAGE.margin - 230, y, { size: 11, f: bold });
-    right(fmt(inv.balance), PAGE.width - PAGE.margin - 8, y, 13, bold, COLORS.amber);
+    right(fmt(inv.balance), PAGE.width - PAGE.margin - 8, y, 13, bold, COLORS.brand);
     y -= 44;
     if (inv.notes) { text('Notes', PAGE.margin, y, { size: 9, f: bold, color: COLORS.secondary }); text(inv.notes, PAGE.margin, y - 14, { size: 9, color: COLORS.muted, max: W }); }
 
     const pages = pdf.getPages();
     pages.forEach((p, i) => {
-      p.drawLine({ start: { x: PAGE.margin, y: PAGE.footerTop + 12 }, end: { x: PAGE.width - PAGE.margin, y: PAGE.footerTop + 12 }, thickness: 0.8, color: COLORS.amber });
+      p.drawLine({ start: { x: PAGE.margin, y: PAGE.footerTop + 12 }, end: { x: PAGE.width - PAGE.margin, y: PAGE.footerTop + 12 }, thickness: 0.8, color: COLORS.brand });
       drawZenithFooterMark(p, PAGE.margin, PAGE.footerTop - 1);
       p.drawText(fit(`Generated by Zenith · ${schoolName}`, 174, 8), { x: PAGE.margin + 16, y: PAGE.footerTop - 1, size: 8, font, color: COLORS.muted });
       const pl = `Page ${i + 1} of ${pages.length}`;

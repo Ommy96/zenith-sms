@@ -286,7 +286,7 @@ export function ComposeTab({ tenantId }: { tenantId: string | undefined }) {
                 <span>Total</span><span className="font-mono">{currency} {totalCost.toFixed(2)}</span>
               </div>
               {recipients.length > 0 && recipients.some((r) => !r.guardian_phone && !r.guardian_email) && (
-                <p className="text-[10px] text-amber-600 flex items-start gap-1"><AlertTriangle className="h-3 w-3 mt-0.5" />Some students have no guardian contact and will be skipped.</p>
+                <p className="text-[10px] text-warning flex items-start gap-1"><AlertTriangle className="h-3 w-3 mt-0.5" />Some students have no guardian contact and will be skipped.</p>
               )}
             </>
           )}

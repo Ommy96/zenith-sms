@@ -26,7 +26,7 @@ const initial = {
 const recColor = (r: string | null) =>
   r === "admit" ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300" :
   r === "interview" ? "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300" :
-  r === "waitlist" ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300" :
+  r === "waitlist" ? "bg-warning/10 text-warning" :
   r === "decline" ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300" :
   "bg-muted text-foreground";
 
@@ -130,7 +130,7 @@ export default function AdmissionScreener() {
                 )}
                 {active.red_flags?.length > 0 && (
                   <div>
-                    <div className="text-xs font-medium text-muted-foreground mb-1 flex items-center gap-1"><AlertTriangle className="h-3 w-3 text-amber-600" />Red flags</div>
+                    <div className="text-xs font-medium text-muted-foreground mb-1 flex items-center gap-1"><AlertTriangle className="h-3 w-3 text-warning" />Red flags</div>
                     <ul className="text-sm list-disc pl-5 space-y-1">{active.red_flags.map((s: string, i: number) => <li key={i}>{s}</li>)}</ul>
                   </div>
                 )}

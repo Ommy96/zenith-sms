@@ -8,7 +8,7 @@ import { Loader2, Mail, MessageSquare, Phone, Bell } from "lucide-react";
 
 const statusColors: Record<string, string> = {
   queued: "bg-muted text-muted-foreground",
-  sending: "bg-amber-500/10 text-amber-600",
+  sending: "bg-warning/10 text-warning",
   sent: "bg-blue-500/10 text-blue-600",
   delivered: "bg-emerald-500/10 text-emerald-600",
   read: "bg-emerald-500/10 text-emerald-600",

@@ -6,7 +6,7 @@ import { Loader2, Megaphone } from "lucide-react";
 const statusColors: Record<string, string> = {
   draft: "bg-muted text-muted-foreground",
   scheduled: "bg-blue-500/10 text-blue-600",
-  sending: "bg-amber-500/10 text-amber-600",
+  sending: "bg-warning/10 text-warning",
   sent: "bg-emerald-500/10 text-emerald-600",
   failed: "bg-destructive/10 text-destructive",
   cancelled: "bg-muted text-muted-foreground",

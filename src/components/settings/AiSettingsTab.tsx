@@ -108,7 +108,7 @@ export function AiSettingsTab() {
           <div className="flex items-center justify-between text-xs mb-1">
             <span className="text-muted-foreground">{quota?.pct_used ?? 0}% used</span>
             {quota?.state === "soft_alert" && (
-              <span className="text-amber-600 dark:text-amber-400 inline-flex items-center gap-1">
+              <span className="text-warning inline-flex items-center gap-1">
                 <AlertCircle className="h-3 w-3" /> 80% threshold reached
               </span>
             )}

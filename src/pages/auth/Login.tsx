@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { GoogleScaffoldButton, PublicAuthShell } from "@/components/public/PublicExperience";
+import { PublicAuthShell } from "@/components/public/PublicExperience";
 import { PasswordInput } from "@/components/public/PasswordInput";
 import { useZodForm, ZodForm, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/forms/Form";
 
@@ -54,10 +54,8 @@ export default function Login() {
       <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className="zenith-panel rounded-xl border border-border bg-card p-6 sm:p-8">
         <h1 className="text-3xl font-semibold">Sign in</h1>
         <p className="mt-2 text-sm text-muted-foreground">Welcome back. Access your school's workspace.</p>
-        <div className="mt-7"><GoogleScaffoldButton /></div>
-        <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" /><span>OR CONTINUE WITH EMAIL</span><span className="h-px flex-1 bg-border" /></div>
 
-        <ZodForm form={form} onSubmit={onSubmit} className="space-y-4">
+        <ZodForm form={form} onSubmit={onSubmit} className="mt-7 space-y-4">
           <FormField control={form.control} name="email" render={({ field }) => (
             <FormItem>
               <FormLabel>Email</FormLabel>

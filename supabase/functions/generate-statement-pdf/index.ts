@@ -11,8 +11,7 @@ const corsHeaders = {
 
 // Zenith statement palette. Keep all PDF colors centralized here.
 const COLORS = {
-  amber: rgb(0.851, 0.467, 0.024),
-  amberSoft: rgb(0.992, 0.957, 0.886),
+  brand: rgb(0.486, 0.227, 0.929), brandSoft: rgb(0.929, 0.914, 0.996), cyanSoft: rgb(0.812, 0.980, 0.996), warnSoft: rgb(0.996, 0.976, 0.765), warnText: rgb(0.522, 0.302, 0.055),
   ink: rgb(0.102, 0.122, 0.157),
   secondary: rgb(0.290, 0.310, 0.345),
   muted: rgb(0.420, 0.400, 0.350),
@@ -138,8 +137,8 @@ Deno.serve(async (req: Request) => {
     };
     const chip = (label: string, x: number, yy: number, maxWidth: number, kind: 'success' | 'warning' | 'danger' | 'neutral' = 'neutral') => {
       const normalized = label ? label.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()) : '—';
-      const color = kind === 'success' ? COLORS.successText : kind === 'danger' ? COLORS.dangerText : kind === 'warning' ? COLORS.amber : COLORS.neutralText;
-      const background = kind === 'success' ? COLORS.successSoft : kind === 'danger' ? COLORS.dangerSoft : kind === 'warning' ? COLORS.amberSoft : COLORS.neutralSoft;
+      const color = kind === 'success' ? COLORS.successText : kind === 'danger' ? COLORS.dangerText : kind === 'warning' ? COLORS.warnText : COLORS.neutralText;
+      const background = kind === 'success' ? COLORS.successSoft : kind === 'danger' ? COLORS.dangerSoft : kind === 'warning' ? COLORS.warnSoft : COLORS.neutralSoft;
       const labelWidth = Math.min(font.widthOfTextAtSize(normalized, 7.4) + 12, maxWidth);
       roundedRect(x, yy - 4, labelWidth, 15, 4, background);
       drawText(normalized, x + 6, yy, { size: 7.4, color, maxWidth: labelWidth - 12 });
@@ -165,20 +164,20 @@ Deno.serve(async (req: Request) => {
     }
     if (!logoDrawn) {
       const radius = 31;
-      page.drawCircle({ x: PAGE.width / 2, y: y - radius, size: radius, color: COLORS.amberSoft });
+      page.drawCircle({ x: PAGE.width / 2, y: y - radius, size: radius, color: COLORS.brandSoft });
       const mark = initials(tenantRecord?.name || 'School');
       const markSize = 20;
-      drawText(mark, (PAGE.width - bold.widthOfTextAtSize(mark, markSize)) / 2, y - radius - 7, { size: markSize, font: bold, color: COLORS.amber });
+      drawText(mark, (PAGE.width - bold.widthOfTextAtSize(mark, markSize)) / 2, y - radius - 7, { size: markSize, font: bold, color: COLORS.brand });
       y -= (radius * 2) + 12;
     }
 
     const schoolName = tenantRecord?.name || 'School';
-    centered(schoolName, y, 24, bold, COLORS.amber);
+    centered(schoolName, y, 24, bold, COLORS.brand);
     y -= 19;
     const contact = [tenantRecord?.address, tenantRecord?.phone, tenantRecord?.email].filter(Boolean).join('  ·  ');
     if (contact) centered(fit(contact, contentWidth, 10), y, 10, font, COLORS.muted);
     y -= 20;
-    page.drawLine({ start: { x: PAGE.margin, y }, end: { x: PAGE.width - PAGE.margin, y }, thickness: 1, color: COLORS.amber });
+    page.drawLine({ start: { x: PAGE.margin, y }, end: { x: PAGE.width - PAGE.margin, y }, thickness: 1, color: COLORS.brand });
     y -= 29;
 
     centered('FEE STATEMENT', y, 14, bold, COLORS.secondary);
@@ -187,14 +186,14 @@ Deno.serve(async (req: Request) => {
     y -= 38;
 
     const cardHeight = 86;
-    roundedRect(PAGE.margin, y - cardHeight, contentWidth, cardHeight, 8, COLORS.amberSoft);
+    roundedRect(PAGE.margin, y - cardHeight, contentWidth, cardHeight, 8, COLORS.cyanSoft);
     const fullName = [student.first_name, student.middle_name, student.last_name].filter(Boolean).join(' ');
     drawText(`Student: ${fullName}`, PAGE.margin + 16, y - 25, { size: 12, font: bold, maxWidth: 285 });
     drawText(`Admission #: ${student.admission_number || '—'}`, PAGE.margin + 16, y - 45, { size: 10.5, color: COLORS.muted });
     const classRecord = student.classes as any;
     drawText(`Class: ${classRecord?.name || 'Not assigned'}`, PAGE.margin + 16, y - 64, { size: 10.5, color: COLORS.muted });
     const balanceText = fmt(totalBalance);
-    rightAligned(balanceText, PAGE.width - PAGE.margin - 16, y - 34, 18, bold, COLORS.amber);
+    rightAligned(balanceText, PAGE.width - PAGE.margin - 16, y - 34, 18, bold, COLORS.brand);
     rightAligned('Current balance', PAGE.width - PAGE.margin - 16, y - 55, 9.5, font, COLORS.muted);
     y -= cardHeight + 28;
 
@@ -244,7 +243,7 @@ Deno.serve(async (req: Request) => {
       drawText('TOTAL', x + 7, y + 7, { size: 9, font: bold });
       x += invoiceWidths[3];
       [fmt(totalBilled), fmt(totalPaid), fmt(totalBalance)].forEach((value, index) => {
-        rightAligned(value, x + invoiceWidths[index + 4] - 7, y + 7, 8.1, bold, index === 2 ? COLORS.amber : COLORS.ink);
+        rightAligned(value, x + invoiceWidths[index + 4] - 7, y + 7, 8.1, bold, index === 2 ? COLORS.brand : COLORS.ink);
         x += invoiceWidths[index + 4];
       });
       y -= 12;
@@ -294,7 +293,7 @@ Deno.serve(async (req: Request) => {
     // Footer is stamped after pagination is complete so every page has X of Y.
     const pages = pdf.getPages();
     pages.forEach((footerPage, index) => {
-      footerPage.drawLine({ start: { x: PAGE.margin, y: PAGE.footerTop + 12 }, end: { x: PAGE.width - PAGE.margin, y: PAGE.footerTop + 12 }, thickness: 0.8, color: COLORS.amber });
+      footerPage.drawLine({ start: { x: PAGE.margin, y: PAGE.footerTop + 12 }, end: { x: PAGE.width - PAGE.margin, y: PAGE.footerTop + 12 }, thickness: 0.8, color: COLORS.brand });
       const left = `Generated by Zenith · ${schoolName}`;
       drawZenithFooterMark(footerPage, PAGE.margin, PAGE.footerTop - 1);
       footerPage.drawText(fit(left, 174, 8), { x: PAGE.margin + 16, y: PAGE.footerTop - 1, size: 8, font, color: COLORS.muted });

@@ -108,7 +108,7 @@ export function BrandingTab() {
   const save = async () => {
     if (!tenant?.id) return;
     for (const [label, v] of [["Primary colour", primary], ["Secondary colour", secondary]] as const)
-      if (v && !HEX.test(v)) return toast({ title: `${label} must look like #D97706`, variant: "destructive" });
+      if (v && !HEX.test(v)) return toast({ title: `${label} must look like #7C3AED`, variant: "destructive" });
     setSaving(true);
     const { error } = await supabase.from("tenants").update({ motto: motto.trim() || null, primary_color: primary || null, secondary_color: secondary || null }).eq("id", tenant.id);
     setSaving(false);
@@ -163,9 +163,9 @@ export function BrandingTab() {
           <div key={label} className="space-y-2">
             <Label className="text-sm">{label}</Label>
             <div className="flex items-center gap-2">
-              <input type="color" aria-label={label} disabled={!editable} value={HEX.test(v) ? v : "#d97706"}
+              <input type="color" aria-label={label} disabled={!editable} value={HEX.test(v) ? v : "#7c3aed"}
                 onChange={(e) => set(e.target.value)} className="h-9 w-9 rounded-lg border border-border bg-transparent cursor-pointer disabled:cursor-not-allowed" />
-              <Input value={v} placeholder="#D97706" disabled={!editable} onChange={(e) => set(e.target.value.trim())} className="flex-1 font-mono" />
+              <Input value={v} placeholder="#7C3AED" disabled={!editable} onChange={(e) => set(e.target.value.trim())} className="flex-1 font-mono" />
             </div>
           </div>
         ))}

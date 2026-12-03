@@ -165,7 +165,7 @@ function ConfigTab({ schoolId }: { schoolId: string }) {
           <CardDescription>Stored privately for your school. Only admins can read or update.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="rounded-md border border-amber-300 bg-amber-50 dark:bg-amber-950/30 p-3 text-sm text-amber-900 dark:text-amber-200">
+          <div className="rounded-md border border-warning/30 bg-warning/10 p-3 text-sm text-warning">
             <strong>Action required:</strong> If you previously registered your callback URL with Safaricom,
             please re-register it using the new URL below for proper tenant routing.
           </div>
