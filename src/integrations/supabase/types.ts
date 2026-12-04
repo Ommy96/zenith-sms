@@ -1596,6 +1596,7 @@ export type Database = {
           is_active: boolean
           is_optional: boolean
           is_refundable: boolean
+          is_system_reserved: boolean
           name: string
           tenant_id: string
           updated_at: string
@@ -1612,6 +1613,7 @@ export type Database = {
           is_active?: boolean
           is_optional?: boolean
           is_refundable?: boolean
+          is_system_reserved?: boolean
           name: string
           tenant_id: string
           updated_at?: string
@@ -1627,6 +1629,7 @@ export type Database = {
           is_active?: boolean
           is_optional?: boolean
           is_refundable?: boolean
+          is_system_reserved?: boolean
           name?: string
           tenant_id?: string
           updated_at?: string
@@ -3088,6 +3091,7 @@ export type Database = {
           due_date: string | null
           id: string
           invoice_number: string | null
+          is_opening_balance: boolean
           issue_date: string
           issued_at: string | null
           metadata: NonNullable<Json>
@@ -3113,6 +3117,7 @@ export type Database = {
           due_date?: string | null
           id?: string
           invoice_number?: string | null
+          is_opening_balance?: boolean
           issue_date?: string
           issued_at?: string | null
           metadata?: NonNullable<Json>
@@ -3137,6 +3142,7 @@ export type Database = {
           due_date?: string | null
           id?: string
           invoice_number?: string | null
+          is_opening_balance?: boolean
           issue_date?: string
           issued_at?: string | null
           metadata?: NonNullable<Json>
@@ -7356,6 +7362,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _ensure_opening_balance_item: {
+        Args: { p_tenant_id: string }
+        Returns: string
+      }
       ai_cost_this_month: { Args: { p_tenant_id: string }; Returns: number }
       ai_usage_this_month: { Args: { p_tenant_id: string }; Returns: number }
       auth_user_id: { Args: Record<PropertyKey, never>; Returns: string }
@@ -7378,6 +7388,10 @@ export type Database = {
           p_tier: string
         }
         Returns: string
+      }
+      create_opening_balances: {
+        Args: { p_rows: Json; p_tenant_id: string }
+        Returns: number
       }
       current_academic_year: { Args: { p_tenant_id: string }; Returns: string }
       current_term: { Args: { p_tenant_id: string }; Returns: string }
