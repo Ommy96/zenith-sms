@@ -21,6 +21,8 @@ import { clearDemoData, seedDemoData } from "@/lib/demoSeed";
 import { AiSettingsTab } from "@/components/settings/AiSettingsTab";
 import { SchoolInfoTab } from "@/components/settings/SchoolInfoTab";
 import { BrandingTab } from "@/components/settings/BrandingTab";
+import { OnboardingTab } from "@/components/settings/OnboardingTab";
+import { useSetupProgress } from "@/hooks/useSetupProgress";
 
 /** Persisted school-level toggle: auto-email every new receipt to the guardian. */
 function AutoEmailReceiptsCard() {
@@ -87,6 +89,9 @@ export default function SettingsPage() {
   const { toast } = useToast();
   const isAdmin = role === "school_admin" || role === "super_admin";
   const [busy, setBusy] = useState<null | "reset" | "clear">(null);
+  // The Onboarding tab is only for schools still setting up; it disappears at 100%.
+  const setup = useSetupProgress();
+  const showOnboarding = setup.isSuccess && Number(setup.data?.completion_percentage ?? 0) < 100;
 
   const handleReset = async () => {
     if (!profile?.tenant_id) return;
@@ -131,6 +136,7 @@ export default function SettingsPage() {
           <TabsTrigger value="school" className="text-sm gap-1.5"><Building className="h-3.5 w-3.5" /> School</TabsTrigger>
           <TabsTrigger value="academic" className="text-sm gap-1.5"><GraduationCap className="h-3.5 w-3.5" /> Academic</TabsTrigger>
           <TabsTrigger value="branding" className="text-sm gap-1.5"><Palette className="h-3.5 w-3.5" /> Branding</TabsTrigger>
+          {showOnboarding && <TabsTrigger value="onboarding" className="text-sm gap-1.5"><Rocket className="h-3.5 w-3.5" /> Onboarding</TabsTrigger>}
           <TabsTrigger value="notifications" className="text-sm gap-1.5"><Bell className="h-3.5 w-3.5" /> Notifications</TabsTrigger>
           <TabsTrigger value="ai" className="text-sm gap-1.5"><Brain className="h-3.5 w-3.5" /> AI</TabsTrigger>
         </TabsList>
@@ -252,6 +258,12 @@ export default function SettingsPage() {
         <TabsContent value="branding" className="mt-6">
           <BrandingTab />
         </TabsContent>
+
+        {showOnboarding && (
+          <TabsContent value="onboarding" className="mt-6">
+            <OnboardingTab />
+          </TabsContent>
+        )}
 
 
         <TabsContent value="notifications" className="mt-6">

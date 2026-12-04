@@ -82,6 +82,7 @@ function FeeItemsTab() {
   const [form, setForm] = useState<any>(blankItem);
   const [seedOpen, setSeedOpen] = useState(false);
   const canEdit = has_permission("fees.structure");
+  const isSuperAdmin = roles.includes("super_admin");
   const rows = (q.data ?? []).filter((r: any) => cat === "all" || r.category === cat);
   const invalidate = () => { qc.invalidateQueries({ queryKey: [tenant?.id, "fee-items"] }); refreshSetup(tenant!.id); };
 
@@ -101,13 +102,13 @@ function FeeItemsTab() {
     const { error } = edit?.id
       ? await supabase.from("fee_items").update(payload).eq("id", edit.id)
       : await supabase.from("fee_items").insert({ ...payload, tenant_id: tenant!.id });
-    if (error) throw new Error(error.code === "23505" ? `A fee item with code ${code} already exists` : "Could not save the fee item");
+    if (error) throw new Error(error.code === "23505" ? `A fee item with code ${code} already exists` : error.code === "42501" && /system|reserved/i.test(error.message) ? error.message : "Could not save the fee item");
     toast.success(edit?.id ? "Fee item updated" : "Fee item created");
     invalidate();
   };
   const toggleActive = async (row: any) => {
     const { error } = await supabase.from("fee_items").update({ is_active: !row.is_active }).eq("id", row.id);
-    if (error) return toast.error("Could not update the fee item");
+    if (error) return toast.error(error.code === "42501" && /system/i.test(error.message) ? error.message : "Could not update the fee item");
     invalidate();
   };
   const seed = useMutation({
@@ -152,14 +153,14 @@ function FeeItemsTab() {
           <TableBody>{rows.map((r: any) => (
             <TableRow key={r.id} className={r.is_active ? "" : "opacity-60"}>
               <TableCell className="font-mono text-xs">{r.code}</TableCell>
-              <TableCell className="font-medium">{r.name}</TableCell>
+              <TableCell className="font-medium">{r.name}{r.is_system_reserved && <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-secondary-foreground">System</span>}</TableCell>
               <TableCell><span className="rounded-full bg-primary/10 text-primary px-2 py-0.5 text-xs">{cap(r.category)}</span></TableCell>
               <TableCell>{r.is_refundable ? "Yes" : "—"}</TableCell>
               <TableCell>{r.is_optional ? "Optional" : "Mandatory"}</TableCell>
               <TableCell className="text-right font-mono">{r.vat_applicable ? `${r.vat_rate}%` : "—"}</TableCell>
               <TableCell className="font-mono text-xs">{r.accounting_code ?? "—"}</TableCell>
               <TableCell>{r.is_active ? "Active" : "Inactive"}</TableCell>
-              <TableCell>{canEdit && (
+              <TableCell>{canEdit && (!r.is_system_reserved || isSuperAdmin) && (
                 <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={() => open(r)}>Edit</DropdownMenuItem>

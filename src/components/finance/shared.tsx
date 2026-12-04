@@ -77,7 +77,7 @@ export function InvoiceStatusChip({ status }: { status: string }) {
   return <span className={cn("inline-flex rounded-full px-2 py-0.5 text-xs font-medium", m.className)}>{m.label}</span>;
 }
 
-export function KpiRow({ items }: { items: { label: string; value: number; tone?: "danger" | "success" }[] }) {
+export function KpiRow({ items }: { items: { label: string; value: number; tone?: "danger" | "success"; sub?: string }[] }) {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
       {items.map((k) => (
@@ -85,6 +85,7 @@ export function KpiRow({ items }: { items: { label: string; value: number; tone?
           <p className="text-xs uppercase tracking-wide text-muted-foreground">{k.label}</p>
           <p className={cn("mt-1 text-xl font-semibold font-mono tabular-nums",
             k.tone === "danger" && k.value > 0 && "text-destructive", k.tone === "success" && "text-success")}>{kes(k.value)}</p>
+          {k.sub && <p className="mt-0.5 text-xs text-muted-foreground">{k.sub}</p>}
         </CardContent></Card>
       ))}
     </div>

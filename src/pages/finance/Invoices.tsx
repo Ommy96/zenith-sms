@@ -17,6 +17,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { ErrorRetry, InvoiceStatusChip, KpiRow, useFinanceStudents, useLookups, useNameMap } from "@/components/finance/shared";
 import { GenerateTermDialog, NewInvoiceDialog } from "@/components/finance/InvoiceDialogs";
 import { INVOICE_STATUS, kes, studentName, todayISO } from "@/lib/finance/format";
+import { openingBalanceOutstanding } from "@/lib/finance/openingBalances";
 
 const all = "all";
 
@@ -67,6 +68,7 @@ export default function Invoices() {
   const billed = live.reduce((a: number, i: any) => a + Number(i.total), 0);
   const paid = live.reduce((a: number, i: any) => a + Number(i.amount_paid), 0);
   const outstanding = live.reduce((a: number, i: any) => a + Number(i.balance), 0);
+  const broughtForward = openingBalanceOutstanding(live);
   const overdue = live.filter((i: any) => i.due_date && i.due_date < today).reduce((a: number, i: any) => a + Number(i.balance), 0);
 
   const print = (i: any) => downloadDocument("invoice", i.id, `Invoice-${i.invoice_number}.pdf`).catch((e) => toast.error(e.message));
@@ -80,7 +82,7 @@ export default function Invoices() {
           <Button size="sm" onClick={() => setNewOpen(true)}><Plus className="h-4 w-4 mr-1" />New invoice</Button>
         </div>}
       </div>
-      <KpiRow items={[{ label: "Billed", value: billed }, { label: "Collected", value: paid, tone: "success" }, { label: "Outstanding", value: outstanding, tone: "danger" }, { label: "Overdue", value: overdue, tone: "danger" }]} />
+      <KpiRow items={[{ label: "Billed", value: billed }, { label: "Collected", value: paid, tone: "success" }, { label: "Outstanding", value: outstanding, tone: "danger", sub: `Opening balances: ${kes(broughtForward)}` }, { label: "Overdue", value: overdue, tone: "danger" }]} />
 
       <div className="flex flex-wrap gap-2">
         <Input className="w-64" placeholder="Invoice #, student or admission #" value={f.search} onChange={(e) => setF({ ...f, search: e.target.value })} />
@@ -111,7 +113,8 @@ export default function Invoices() {
             const late = i.due_date && i.due_date < today && Number(i.balance) > 0 && !["draft", "cancelled", "written_off"].includes(i.status);
             return (
               <TableRow key={i.id}>
-                <TableCell><Link to={`/finance/invoices/${i.id}`} className="font-mono text-xs text-primary hover:underline">{i.invoice_number ?? "—"}</Link></TableCell>
+                <TableCell><Link to={`/finance/invoices/${i.id}`} className="font-mono text-xs text-primary hover:underline">{i.invoice_number ?? "—"}</Link>
+                  {i.is_opening_balance && <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-secondary-foreground whitespace-nowrap">Brought forward</span>}</TableCell>
                 <TableCell><div className="font-medium">{studentName(i.students)}</div><div className="text-xs text-muted-foreground font-mono">{i.students?.admission_number}</div></TableCell>
                 <TableCell>{stu[i.student_id]?.class_name ?? "—"}</TableCell>
                 <TableCell>{i.term_id ? terms[i.term_id] : "—"}</TableCell>
