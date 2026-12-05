@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatDistanceToNow } from "date-fns";
+import { openingBalanceOutstanding } from "@/lib/finance/openingBalances";
 import { ProgressiveHint } from "@/components/ProgressiveHint";
 
 type TileColor = "primary" | "success" | "warning" | "info" | "destructive";
@@ -127,6 +128,7 @@ export default function Dashboard() {
     collectedMonth: 0,
     collectedTrend: [] as number[],
     outstanding: 0,
+    openingBalances: 0,
     totalBilled: 0,
     activeStudents: 0,
     studentDelta: 0,
@@ -148,7 +150,7 @@ export default function Dashboard() {
         supabase.from("invoices").select("student_id").eq("tenant_id", schoolId).in("status", ["overdue", "issued", "partial"]).gt("balance", 0).lte("due_date", todayStr).gte("due_date", weekAgo),
         supabase.from("applications").select("id", { count: "exact", head: true }).eq("tenant_id", schoolId).eq("status", "under_review"),
         supabase.from("payments").select("amount").eq("tenant_id", schoolId).eq("status", "confirmed").gte("paid_at", monthStart),
-        supabase.from("invoices").select("total, amount_paid, balance, status").eq("tenant_id", schoolId).not("status", "in", "(draft,cancelled,written_off)"),
+        supabase.from("invoices").select("total, amount_paid, balance, status, is_opening_balance").eq("tenant_id", schoolId).not("status", "in", "(draft,cancelled,written_off)"),
         supabase.from("students").select("id, created_at", { count: "exact" }).eq("tenant_id", schoolId).eq("enrollment_status", "active"),
         supabase.from("payments").select("id, payment_number, reference, amount, paid_at, student_id").eq("tenant_id", schoolId).eq("method", "mpesa").eq("status", "confirmed").gte("paid_at", todayStr).order("paid_at", { ascending: false }).limit(5),
         supabase.from("payments").select("amount, paid_at").eq("tenant_id", schoolId).eq("status", "confirmed").gte("paid_at", sixMonthsAgo),
@@ -202,6 +204,7 @@ export default function Dashboard() {
         collectedMonth,
         collectedTrend: Object.values(trend),
         outstanding,
+        openingBalances: openingBalanceOutstanding(all as any[]),
         totalBilled,
         activeStudents,
         studentDelta: newStudents,
@@ -297,7 +300,7 @@ export default function Dashboard() {
             icon={Receipt}
             color="warning"
             to="/finance/invoices"
-            hint={<span>{outstandingPct}% of total billed</span>}
+            hint={<span>Opening balances: {fmtMoney(data.openingBalances)} · {outstandingPct}% of total billed</span>}
           />
           <ActionTile
             delay={0.3}

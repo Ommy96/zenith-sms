@@ -6,6 +6,7 @@ import { ArrowLeft, Edit, Loader2, Mail, Phone, MapPin, Shield, FileText, Heart,
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { openingBalanceFirst } from "@/lib/finance/openingBalances";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -595,10 +596,10 @@ export default function StudentProfile() {
                 <h4 className="text-sm font-semibold mb-3">Invoices</h4>
                 {invoices.length === 0 ? <p className="text-sm text-muted-foreground">No invoices yet.</p> : (
                   <div className="space-y-2">
-                    {invoices.map((inv: any) => (
+                    {openingBalanceFirst(invoices).map((inv: any) => (
                       <div key={inv.id} className="flex items-center justify-between gap-3 text-sm py-2 border-b last:border-0">
                         <div className="min-w-0">
-                          <p className="font-medium truncate">{inv.invoice_number || "Invoice"}</p>
+                          <p className="font-medium truncate">{inv.invoice_number || "Invoice"}{inv.is_opening_balance && <Badge variant="secondary" className="ml-2 text-[10px]">Brought forward</Badge>}</p>
                           <p className="text-xs text-muted-foreground">
                             {inv.terms?.name || ""} {inv.academic_years?.name || ""}
                             {inv.due_date && ` · due ${inv.due_date}`}

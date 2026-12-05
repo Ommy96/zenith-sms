@@ -74,7 +74,7 @@ export function useFeeItems() {
 const blankItem = { code: "", name: "", category: "tuition", is_refundable: false, is_optional: false, vat_applicable: false, vat_rate: "16", accounting_code: "", is_active: true };
 
 function FeeItemsTab() {
-  const { tenant, has_permission } = useTenant();
+  const { tenant, has_permission, roles } = useTenant();
   const qc = useQueryClient();
   const q = useFeeItems();
   const [cat, setCat] = useState("all");

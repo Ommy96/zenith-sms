@@ -1,4 +1,9 @@
 # Stage 2 roadmap
+## Opening balances (onboarding)
+- [x] Reserved Opening Balance fee item, invoice flag, atomic save rules; trial run on Karama data rolled back (nothing saved)
+- [x] Settings → Onboarding tab (manual + CSV), brought-forward badge, Outstanding sub-line, statement first line
+- [ ] Signed-in walkthrough steps 1–8 and the three screenshots (blocked: external unmanaged sign-in)
+- [ ] Legacy /finance-reports page not updated (it reads tables that no longer exist)
 ## Finalized Zenith identity
 - [x] Create supplied Stepped Summit SVG lockups, favicons, home-screen icons and social preview
 - [x] Rebuild landing, replace sidebar product mark, preserve school logos and add portal attribution

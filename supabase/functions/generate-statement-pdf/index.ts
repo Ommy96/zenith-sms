@@ -70,7 +70,7 @@ Deno.serve(async (req: Request) => {
     const [{ data: tenant }, { data: invoices }, { data: payments }] = await Promise.all([
       admin.from('tenants').select('name, currency_code, address, phone, email, logo_url').eq('id', student.tenant_id).maybeSingle(),
       admin.from('invoices')
-        .select('invoice_number, issue_date, due_date, total, amount_paid, balance, status')
+        .select('invoice_number, issue_date, due_date, total, amount_paid, balance, status, is_opening_balance')
         .eq('student_id', student_id).not('status', 'in', '("cancelled","written_off")')
         .order('issue_date', { ascending: true }),
       admin.from('payments')
@@ -80,7 +80,12 @@ Deno.serve(async (req: Request) => {
     ]);
 
     const tenantRecord = tenant as any;
-    const invoiceRows = (invoices || []) as any[];
+    // Brought-forward (opening balance) invoices lead the statement; the rest stay chronological.
+    const invoiceRows = ((invoices || []) as any[])
+      .map((invoice, index) => ({ invoice, index }))
+      .sort((a, b) => (Number(!!b.invoice.is_opening_balance) - Number(!!a.invoice.is_opening_balance)) || (a.index - b.index))
+      .map((entry) => entry.invoice);
+    const broughtForward = invoiceRows.filter((invoice) => invoice.is_opening_balance);
     const paymentRows = ((payments || []) as any[]).filter((payment) => !payment.status || payment.status === 'completed' || payment.status === 'success');
     const currency = tenantRecord?.currency_code || 'KES';
     const fmt = (n: number) => `${currency} ${Number(n || 0).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -197,6 +202,17 @@ Deno.serve(async (req: Request) => {
     rightAligned('Current balance', PAGE.width - PAGE.margin - 16, y - 55, 9.5, font, COLORS.muted);
     y -= cardHeight + 28;
 
+    // Opening balances: first line under the student header.
+    if (broughtForward.length) {
+      const whole = (n: number) => `${currency} ${Number(n || 0).toLocaleString('en-KE', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+      for (const invoice of broughtForward) {
+        roundedRect(PAGE.margin, y - 20, contentWidth, 28, 6, COLORS.brandSoft);
+        drawText(`Brought forward as of ${invoice.issue_date}: ${whole(invoice.total)}`, PAGE.margin + 16, y - 10, { size: 10.5, font: bold, color: COLORS.brand, maxWidth: contentWidth - 32 });
+        y -= 34;
+      }
+      y -= 12;
+    }
+
     // Invoice table.
     sectionTitle('Invoices');
     const invoiceWidths = [80, 56, 56, 62, 76, 76, 76];
@@ -225,7 +241,7 @@ Deno.serve(async (req: Request) => {
         }
         if (rowIndex % 2 === 1) page.drawRectangle({ x: PAGE.margin, y: y - 26, width: contentWidth, height: 26, color: COLORS.rowAlt });
         const status = String(invoice.status || '—').toLowerCase();
-        const values = [invoice.invoice_number || '—', invoice.issue_date || '—', invoice.due_date || '—'];
+        const values = [invoice.is_opening_balance ? 'Brought forward' : (invoice.invoice_number || '—'), invoice.issue_date || '—', invoice.due_date || '—'];
         let x = PAGE.margin;
         values.forEach((value, index) => { drawText(value, x + 7, y - 16, { size: 8.2, maxWidth: invoiceWidths[index] - 12 }); x += invoiceWidths[index]; });
         chip(status, x + 6, y - 16, invoiceWidths[3] - 12, status === 'paid' ? 'success' : status === 'overdue' ? 'danger' : status === 'partial' ? 'warning' : 'neutral');

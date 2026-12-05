@@ -17,6 +17,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { ErrorRetry, KpiRow } from "@/components/finance/shared";
 import { RecordPaymentDialog } from "@/components/finance/RecordPaymentDialog";
 import { useInvoices } from "./Invoices";
+import { openingBalanceOutstanding } from "@/lib/finance/openingBalances";
 import { PAYMENT_METHODS, PAYMENT_STATUS, fnError, kes, methodLabel, studentName, todayISO } from "@/lib/finance/format";
 
 export async function receiptFor(paymentId: string) {
@@ -85,7 +86,7 @@ export default function Payments() {
       <KpiRow items={[
         { label: "Billed", value: live.reduce((a: number, i: any) => a + Number(i.total), 0) },
         { label: "Collected", value: (q.data ?? []).filter((p: any) => p.status === "confirmed").reduce((a: number, p: any) => a + Number(p.amount), 0), tone: "success" },
-        { label: "Outstanding", value: live.reduce((a: number, i: any) => a + Number(i.balance), 0), tone: "danger" },
+        { label: "Outstanding", value: live.reduce((a: number, i: any) => a + Number(i.balance), 0), tone: "danger", sub: `Opening balances: ${kes(openingBalanceOutstanding(live))}` },
         { label: "Overdue", value: live.filter((i: any) => i.due_date && i.due_date < today).reduce((a: number, i: any) => a + Number(i.balance), 0), tone: "danger" },
       ]} />
       <div className="flex flex-wrap gap-2">
