@@ -5284,6 +5284,52 @@ export type Database = {
           },
         ]
       }
+      school_calendar_defaults: {
+        Row: {
+          country_code: string
+          created_at: string
+          end_date: string
+          half_term_end: string | null
+          half_term_start: string | null
+          id: string
+          is_verified: boolean
+          level: string
+          source: string | null
+          start_date: string
+          term_number: number
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          country_code: string
+          created_at?: string
+          end_date: string
+          half_term_end?: string | null
+          half_term_start?: string | null
+          id?: string
+          is_verified?: boolean
+          level: string
+          source?: string | null
+          start_date: string
+          term_number: number
+          year: number
+        }
+        Update: {
+          country_code?: string
+          created_at?: string
+          end_date?: string
+          half_term_end?: string | null
+          half_term_start?: string | null
+          id?: string
+          is_verified?: boolean
+          level?: string
+          source?: string | null
+          start_date?: string
+          term_number?: number
+          year?: number
+        }
+        Relationships: []
+      }
       school_days: {
         Row: {
           created_at: string
