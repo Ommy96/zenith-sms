@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTenant } from "@/contexts/TenantContext";
@@ -9,7 +9,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
 import { toast } from "@/hooks/use-toast";
-import { Plus, Loader2, Trash2, Users, Home, UserCircle2, AlertTriangle } from "lucide-react";
+import { Plus, Loader2, Trash2, Users, Home, UserCircle2, AlertTriangle, ChevronDown, ChevronRight, X } from "lucide-react";
+import { useProgrammes } from "@/hooks/useProgrammes";
+import { groupByProgramme, PROGRAMME_LABELS, type Programme } from "@/lib/programmes";
 
 const STAGE_ORDER: Record<string, number> = {
   pre_primary: 1, lower_primary: 2, upper_primary: 3, primary: 2,
@@ -29,13 +31,18 @@ export function ClassesTab() {
   const [enrollments, setEnrollments] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({ name: "", grade_level_id: "", stream: "", class_teacher_id: "", room_id: "", capacity: "40" });
+  const programmes = useProgrammes(tenantId);
+  /** Set when "Add class" is clicked inside a programme section: the grade list is limited to that programme. */
+  const [formProgramme, setFormProgramme] = useState<Programme | null>(null);
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const nameRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
     if (!tenantId) return;
     setLoading(true);
     const [{ data: c }, { data: g }, { data: t }, { data: r }, { data: students }] = await Promise.all([
       supabase.from("classes").select("*").eq("tenant_id", tenantId),
-      supabase.from("grade_levels").select("id,code,name,sort_order,stage").eq("tenant_id", tenantId),
+      supabase.from("grade_levels").select("id,code,name,sort_order,stage,programme").eq("tenant_id", tenantId),
       supabase.from("staff").select("id,first_name,last_name").eq("tenant_id", tenantId).eq("status", "active"),
       supabase.from("rooms").select("id,name,capacity").eq("tenant_id", tenantId),
       supabase.from("students").select("current_class_id").eq("tenant_id", tenantId),
@@ -96,11 +103,25 @@ export function ClassesTab() {
 
   if (loading) return <div className="flex items-center justify-center py-12"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
-  const groupedByGrade = sortedGrades.map((g) => ({
-    grade: g,
-    classes: sortedClasses.filter((c) => c.grade_level_id === g.id),
-  })).filter((x) => x.classes.length > 0);
-  const ungrouped = sortedClasses.filter((c) => !c.grade_level_id);
+  const gradeById = new Map(sortedGrades.map((g) => [g.id, g]));
+  const programmeOfClass = (c: any): Programme | null => gradeById.get(c.grade_level_id)?.programme ?? null;
+  const groups = groupByProgramme(sortedClasses, programmeOfClass, programmes.order, programmes.offered);
+  const gradeGroups = groupByProgramme(sortedGrades, (g: any) => g.programme, programmes.order, programmes.offered)
+    .filter((g) => g.items.length > 0 && (!formProgramme || g.programme === formProgramme));
+
+  const startAdd = (programme: Programme) => {
+    setFormProgramme(programme);
+    setForm((f) => ({ ...f, grade_level_id: gradeById.get(f.grade_level_id)?.programme === programme ? f.grade_level_id : "" }));
+    nameRef.current?.focus();
+    nameRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  };
+  const setGrade = async (classId: string, gradeId: string) => {
+    if (!gradeId) return;
+    const { error } = await supabase.from("classes").update({ grade_level_id: gradeId }).eq("id", classId);
+    if (error) return toast({ title: "Could not set the grade level", description: "Please try again.", variant: "destructive" });
+    toast({ title: "Grade level set" });
+    load();
+  };
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -108,10 +129,14 @@ export function ClassesTab() {
       <CardHeader><CardTitle>Classes</CardTitle></CardHeader>
       <CardContent className="space-y-4">
         {canManage && <><div className="grid gap-2 md:grid-cols-6">
-          <Input placeholder="Name (e.g. Grade 7 Blue)" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="md:col-span-2" />
-          <select className="border rounded px-2 py-1 text-sm bg-background" value={form.grade_level_id} onChange={(e) => setForm({ ...form, grade_level_id: e.target.value })}>
-            <option value="">Grade…</option>
-            {sortedGrades.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+          <Input ref={nameRef} placeholder="Name (e.g. Grade 7 Blue)" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="md:col-span-2" />
+          <select aria-label="Grade level" className="border rounded px-2 py-1 text-sm bg-background" value={form.grade_level_id} onChange={(e) => setForm({ ...form, grade_level_id: e.target.value })}>
+            <option value="">Grade level…</option>
+            {gradeGroups.map((g) => (
+              <optgroup key={g.programme ?? "none"} label={g.programme ? PROGRAMME_LABELS[g.programme] : "No programme"}>
+                {g.items.map((gl: any) => <option key={gl.id} value={gl.id}>{gl.name}</option>)}
+              </optgroup>
+            ))}
           </select>
           <Input placeholder="Stream" value={form.stream} onChange={(e) => setForm({ ...form, stream: e.target.value })} />
           <select className="border rounded px-2 py-1 text-sm bg-background" value={form.class_teacher_id} onChange={(e) => setForm({ ...form, class_teacher_id: e.target.value })}>
@@ -126,30 +151,67 @@ export function ClassesTab() {
         <div className="flex items-center gap-2">
           <Input placeholder="Capacity" type="number" value={form.capacity} onChange={(e) => setForm({ ...form, capacity: e.target.value })} className="w-32" />
           <Button size="sm" onClick={add}><Plus className="h-4 w-4 mr-1" />Add class</Button>
+          {formProgramme && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/40 px-2 py-1 text-xs">
+              Adding to {PROGRAMME_LABELS[formProgramme]}
+              <button type="button" onClick={() => setFormProgramme(null)} aria-label="Show all grade levels"><X className="h-3 w-3" /></button>
+            </span>
+          )}
         </div></>}
 
-        {rows.length === 0 ? (
+        {groups.length === 0 ? (
           <div className="text-center py-10 border rounded-lg border-dashed">
             <p className="text-sm text-muted-foreground">No classes yet. Add your first class above.</p>
           </div>
         ) : (
-          <div className="space-y-6">
-            {groupedByGrade.map(({ grade, classes }) => (
-              <div key={grade.id} className="space-y-2">
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{grade.name}</h3>
-                <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                  {classes.map((c) => <ClassCard key={c.id} c={c} grade={grade} teachers={teachers} rooms={rooms} enrolled={enrollments[c.id] || 0} onOpen={() => navigate(`/academics/classes/${c.id}`)} onRemove={canManage ? () => remove(c.id) : undefined} />)}
-                </div>
-              </div>
-            ))}
-            {ungrouped.length > 0 && (
-              <div className="space-y-2">
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Unassigned grade</h3>
-                <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                  {ungrouped.map((c) => <ClassCard key={c.id} c={c} grade={null} teachers={teachers} rooms={rooms} enrolled={enrollments[c.id] || 0} onOpen={() => navigate(`/academics/classes/${c.id}`)} onRemove={canManage ? () => remove(c.id) : undefined} />)}
-                </div>
-              </div>
-            )}
+          <div className="space-y-3">
+            {groups.map(({ programme, items }) => {
+              const key = programme ?? "none";
+              const open = !collapsed[key];
+              const label = programme ? PROGRAMME_LABELS[programme] : "No programme yet";
+              return (
+                <section key={key} className="rounded-lg border" aria-label={label}>
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 bg-muted/30">
+                    <button type="button" className="flex flex-1 items-center gap-2 text-left text-sm font-semibold" aria-expanded={open}
+                      onClick={() => setCollapsed((c) => ({ ...c, [key]: open }))}>
+                      {open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                      {label} <span className="font-normal text-muted-foreground">({items.length})</span>
+                    </button>
+                    {canManage && programme && (
+                      <Button size="sm" variant="outline" onClick={() => startAdd(programme)} aria-label={`Add class to ${label}`}>
+                        <Plus className="h-3.5 w-3.5 mr-1" />Add class
+                      </Button>
+                    )}
+                  </div>
+                  {open && (
+                    <div className="p-3 space-y-3">
+                      {!programme && (
+                        <p className="text-xs text-muted-foreground">
+                          These classes have no grade level, so they can't be placed in a programme.{canManage ? " Choose a grade level to move a class into its programme." : ""}
+                        </p>
+                      )}
+                      {items.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">No classes in {label} yet.</p>
+                      ) : (
+                        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                          {items.map((c: any) => (
+                            <div key={c.id} className="space-y-1">
+                              <ClassCard c={c} grade={gradeById.get(c.grade_level_id) ?? null} teachers={teachers} rooms={rooms} enrolled={enrollments[c.id] || 0} onOpen={() => navigate(`/academics/classes/${c.id}`)} onRemove={canManage ? () => remove(c.id) : undefined} />
+                              {!programme && canManage && !c.grade_level_id && (
+                                <select aria-label={`Grade level for ${c.name}`} className="w-full border rounded px-2 py-1 text-xs bg-background" value="" onChange={(e) => setGrade(c.id, e.target.value)}>
+                                  <option value="">Set grade level…</option>
+                                  {sortedGrades.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+                                </select>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </section>
+              );
+            })}
           </div>
         )}
       </CardContent>

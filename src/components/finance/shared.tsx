@@ -111,7 +111,7 @@ export function useLookups() {
       const [y, tm, g, c] = await Promise.all([
         supabase.from("academic_years").select("id, name, is_current").eq("tenant_id", t).order("start_date", { ascending: false }),
         supabase.from("terms").select("id, name, academic_year_id, is_current, start_date, term_number").eq("tenant_id", t).order("start_date"),
-        supabase.from("grade_levels").select("id, name, sort_order").eq("tenant_id", t).order("sort_order"),
+        supabase.from("grade_levels").select("id, name, sort_order, programme").eq("tenant_id", t).order("sort_order"),
         supabase.from("classes").select("id, name, grade_level_id").eq("tenant_id", t).eq("is_active", true).order("name"),
       ]);
       const years = y.data ?? [], terms = tm.data ?? [];

@@ -14,6 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { AcademicYearPanel } from "@/components/academics/AcademicYearPanel";
 import { TermsPanel } from "@/components/academics/TermsPanel";
 import { useCalendarData } from "@/components/academics/useCalendarData";
+import { suggestProgramme } from "@/lib/programmes";
 import { useZodForm, ZodForm, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/forms/Form";
 
 const STEPS = [
@@ -115,7 +116,7 @@ export default function SetupWizard() {
   const seedGrades = useMutation({
     mutationFn: async () => {
       const existing = new Set((grades.data ?? []).map((g) => g.code));
-      const rows = CBC_GRADES.filter((g) => !existing.has(g.code)).map((g) => ({ ...g, tenant_id: tenantId, is_active: true }));
+      const rows = CBC_GRADES.filter((g) => !existing.has(g.code)).map((g) => ({ ...g, programme: suggestProgramme(g), tenant_id: tenantId, is_active: true }));
       if (!rows.length) throw new Error("These grade levels already exist");
       const { error } = await supabase.from("grade_levels").insert(rows);
       if (error) throw error;
@@ -154,6 +155,7 @@ export default function SetupWizard() {
         code: values.code.trim().toUpperCase(),
         name: values.name.trim(),
         sort_order: values.sort_order,
+        programme: suggestProgramme({ code: values.code, name: values.name }),
         stage: "other",
         is_active: true,
       });

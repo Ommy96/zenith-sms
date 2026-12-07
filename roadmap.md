@@ -1,4 +1,11 @@
 # Stage 2 roadmap
+## Programme grouping
+- [x] Programme on grade levels and fee structures, programmes-offered table (Karama seeded), existing grade levels placed
+- [x] Settings → School "Programmes offered"; Classes, Grade Levels and Fee Structures grouped; dashboard split; student report filter
+- [x] Ten Junior Secondary learning areas added for Karama (curriculum list was empty)
+- [ ] Junior Secondary strands and sub-strands (needs a separate seeding job with the KICD content)
+- [ ] Karama's three classes have no grade level, so they sit under "No programme yet" until one is chosen on the Classes tab (owner's choice)
+- [ ] Signed-in walkthrough steps 1–8 and the two screenshots (blocked: external unmanaged sign-in)
 ## Academic year and term creation
 - [x] Single-current triggers run before the save; date rules for terms and years; Ministry calendar defaults table (Kenya 2027, unverified)
 - [x] Shared year/term rules and screens used by the setup wizard and Academics → Calendar; plain-language errors

@@ -20,6 +20,7 @@ import { useToast } from "@/hooks/use-toast";
 import { clearDemoData, seedDemoData } from "@/lib/demoSeed";
 import { AiSettingsTab } from "@/components/settings/AiSettingsTab";
 import { SchoolInfoTab } from "@/components/settings/SchoolInfoTab";
+import { ProgrammesSection } from "@/components/settings/ProgrammesSection";
 import { BrandingTab } from "@/components/settings/BrandingTab";
 import { OnboardingTab } from "@/components/settings/OnboardingTab";
 import { useSetupProgress } from "@/hooks/useSetupProgress";
@@ -204,7 +205,10 @@ export default function SettingsPage() {
         </TabsContent>
 
         <TabsContent value="school" className="mt-6">
-          <SchoolInfoTab />
+          <div className="space-y-6">
+            <SchoolInfoTab />
+            <ProgrammesSection />
+          </div>
         </TabsContent>
 
         <TabsContent value="academic" className="mt-6">

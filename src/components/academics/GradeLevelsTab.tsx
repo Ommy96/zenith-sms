@@ -4,13 +4,15 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useTenant } from "@/contexts/TenantContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
 import { toast } from "@/hooks/use-toast";
 import { Plus, Loader2, Sparkles, Trash2 } from "lucide-react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useProgrammes } from "@/hooks/useProgrammes";
+import { groupByProgramme, PROGRAMMES, PROGRAMME_LABELS, setGradeProgramme, suggestProgramme, type Programme } from "@/lib/programmes";
 
-type GL = { id: string; code: string; name: string; stage: string | null; sort_order: number };
+type GL = { id: string; code: string; name: string; stage: string | null; sort_order: number; programme: Programme | null };
 
 const PRESETS = [
   { value: "cbc", label: "CBC (Kenya)" },
@@ -39,6 +41,9 @@ export function GradeLevelsTab() {
   const [classCounts, setClassCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({ code: "", name: "" });
+  /** "auto" follows the code typed (G7 → Junior Secondary); anything else is the admin's own choice. */
+  const [formProgramme, setFormProgramme] = useState<Programme | "auto" | "none">("auto");
+  const programmes = useProgrammes(tenantId);
   const [preset, setPreset] = useState<string>(tenant?.curriculum === "cbc" ? "cbc" : "cbc");
   const [seeding, setSeeding] = useState(false);
   const [sortMode, setSortMode] = useState<"curriculum" | "alpha">("curriculum");
@@ -79,10 +84,21 @@ export function GradeLevelsTab() {
       return toast({ title: "Missing fields", description: "Enter both a code and a name.", variant: "destructive" });
     }
     const sort_order = CBC_SORT_MAP[form.code.toUpperCase()] ?? ((Math.max(0, ...levels.map((l) => l.sort_order || 0)) || 0) + 10);
-    const { error } = await supabase.from("grade_levels").insert({ ...form, sort_order, tenant_id: tenantId });
+    const programme = formProgramme === "auto" ? suggestProgramme(form) : formProgramme === "none" ? null : formProgramme;
+    const { error } = await supabase.from("grade_levels").insert({ ...form, sort_order, programme, tenant_id: tenantId });
     if (error) return toast({ title: "Failed", description: error.message, variant: "destructive" });
     setForm({ code: "", name: "" });
-    load();
+    setFormProgramme("auto");
+    load(); programmes.refresh();
+  };
+  const changeProgramme = async (level: GL, value: string) => {
+    try {
+      await setGradeProgramme(level.id, value === "none" ? null : (value as Programme));
+      toast({ title: "Programme updated", description: `${level.name} → ${value === "none" ? "No programme" : PROGRAMME_LABELS[value as Programme]}` });
+      load(); programmes.refresh();
+    } catch {
+      toast({ title: "Could not change the programme", description: "Please try again.", variant: "destructive" });
+    }
   };
   const remove = async (id: string) => {
     if ((classCounts[id] || 0) > 0) return;
@@ -106,6 +122,9 @@ export function GradeLevelsTab() {
     return a.code.localeCompare(b.code);
   });
 
+  const suggested = suggestProgramme(form);
+  const groups = groupByProgramme(sorted, (l) => l.programme, programmes.order, programmes.offered).filter((g) => g.items.length > 0);
+
   if (loading) return <div className="flex items-center justify-center py-12"><Loader2 className="h-6 w-6 animate-spin" /></div>;
 
   return (
@@ -126,9 +145,14 @@ export function GradeLevelsTab() {
           </Button>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           <Input placeholder="Code (e.g. G7)" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} />
-          <Input placeholder="Name (e.g. Grade 7)" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="col-span-2" />
+          <Input placeholder="Name (e.g. Grade 7)" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="md:col-span-2" />
+          <select aria-label="Programme" className="border rounded px-2 py-1 text-sm bg-background" value={formProgramme} onChange={(e) => setFormProgramme(e.target.value as any)}>
+            <option value="auto">Programme: {suggested ? PROGRAMME_LABELS[suggested] : "choose…"}{suggested ? " (suggested)" : ""}</option>
+            {PROGRAMMES.map((p) => <option key={p} value={p}>{PROGRAMME_LABELS[p]}</option>)}
+            <option value="none">No programme</option>
+          </select>
         </div>
         <Button size="sm" onClick={add}><Plus className="h-4 w-4 mr-1" />Add level</Button>
 
@@ -140,30 +164,51 @@ export function GradeLevelsTab() {
           </div>
         )}
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
-          {sorted.map((l) => {
-            const used = classCounts[l.id] || 0;
-            const blocked = used > 0;
-            return (
-              <div key={l.id} className="flex items-center justify-between rounded border p-2 text-sm">
-                <div>
-                  <div className="font-medium">{l.name}</div>
-                  <div className="text-xs text-muted-foreground">{l.code} {l.stage && <Badge variant="outline" className="ml-1">{l.stage}</Badge>}</div>
-                  <div className="text-[11px] text-muted-foreground mt-1">Used by {used} class{used === 1 ? "" : "es"}</div>
-                </div>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span>
-                      <Button size="icon" variant="ghost" onClick={() => remove(l.id)} disabled={blocked}>
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent>{blocked ? `Cannot delete — ${used} class${used === 1 ? "" : "es"} use this level` : "Delete grade level"}</TooltipContent>
-                </Tooltip>
+        <div className="space-y-4">
+          {groups.map(({ programme, items }) => (
+            <section key={programme ?? "none"} aria-label={programme ? PROGRAMME_LABELS[programme] : "No programme yet"} className="rounded-lg border">
+              <div className="px-3 py-2 bg-muted/30 text-sm font-semibold">
+                {programme ? PROGRAMME_LABELS[programme] : "No programme yet"} <span className="font-normal text-muted-foreground">({items.length})</span>
               </div>
-            );
-          })}
+              <Table>
+                <TableHeader><TableRow>
+                  <TableHead>Grade level</TableHead><TableHead>Code</TableHead><TableHead>Programme</TableHead>
+                  <TableHead className="text-right">Classes</TableHead><TableHead className="w-10" />
+                </TableRow></TableHeader>
+                <TableBody>
+                  {items.map((l) => {
+                    const used = classCounts[l.id] || 0;
+                    const blocked = used > 0;
+                    return (
+                      <TableRow key={l.id}>
+                        <TableCell className="font-medium">{l.name}</TableCell>
+                        <TableCell className="font-mono text-xs">{l.code}</TableCell>
+                        <TableCell>
+                          <select aria-label={`Programme for ${l.name}`} className="border rounded px-2 py-1 text-sm bg-background" value={l.programme ?? "none"} onChange={(e) => changeProgramme(l, e.target.value)}>
+                            {PROGRAMMES.map((p) => <option key={p} value={p}>{PROGRAMME_LABELS[p]}</option>)}
+                            <option value="none">No programme</option>
+                          </select>
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">{used}</TableCell>
+                        <TableCell>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <span>
+                                <Button size="icon" variant="ghost" onClick={() => remove(l.id)} disabled={blocked} aria-label={`Delete ${l.name}`}>
+                                  <Trash2 className="h-3 w-3" />
+                                </Button>
+                              </span>
+                            </TooltipTrigger>
+                            <TooltipContent>{blocked ? `Cannot delete — ${used} class${used === 1 ? "" : "es"} use this level` : "Delete grade level"}</TooltipContent>
+                          </Tooltip>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </section>
+          ))}
         </div>
       </CardContent>
     </Card>

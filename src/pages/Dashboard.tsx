@@ -9,6 +9,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { formatDistanceToNow } from "date-fns";
 import { openingBalanceOutstanding } from "@/lib/finance/openingBalances";
 import { ProgressiveHint } from "@/components/ProgressiveHint";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { breakdownText, fetchProgrammeBreakdown, PROGRAMME_LABELS, type ProgrammeCount } from "@/lib/programmes";
 
 type TileColor = "primary" | "success" | "warning" | "info" | "destructive";
 
@@ -29,11 +31,13 @@ interface ActionTileProps {
   to: string;
   hint?: React.ReactNode;
   delay?: number;
+  /** Shown when the tile is hovered or focused. */
+  tooltip?: React.ReactNode;
 }
 
-function ActionTile({ title, value, cta, icon: Icon, color, to, hint, delay = 0 }: ActionTileProps) {
+function ActionTile({ title, value, cta, icon: Icon, color, to, hint, delay = 0, tooltip }: ActionTileProps) {
   const navigate = useNavigate();
-  return (
+  const tile = (
     <motion.button
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
@@ -56,6 +60,13 @@ function ActionTile({ title, value, cta, icon: Icon, color, to, hint, delay = 0 
         <ArrowRight className="h-3.5 w-3.5" />
       </div>
     </motion.button>
+  );
+  if (!tooltip) return tile;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{tile}</TooltipTrigger>
+      <TooltipContent side="bottom" className="max-w-xs">{tooltip}</TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -121,6 +132,7 @@ export default function Dashboard() {
   const weekOfTerm = Math.max(1, Math.ceil((today.getTime() - termStart.getTime()) / (7 * 86400000)));
 
   const [currency, setCurrency] = useState("KES");
+  const [programmeSplit, setProgrammeSplit] = useState<ProgrammeCount[] | null>(null);
   const [data, setData] = useState({
     absencesToday: 0,
     defaultersWeek: 0,
@@ -210,6 +222,13 @@ export default function Dashboard() {
         studentDelta: newStudents,
         mpesa,
       });
+
+      try {
+        const split = await fetchProgrammeBreakdown(schoolId);
+        setProgrammeSplit(split);
+      } catch {
+        setProgrammeSplit(null); // the tile still shows the total; the split is simply left out
+      }
     })();
   }, [schoolId]);
 
@@ -310,6 +329,19 @@ export default function Dashboard() {
             icon={Users}
             color="primary"
             to="/students?status=active"
+            tooltip={programmeSplit && programmeSplit.length > 0 ? (
+              <div className="space-y-1 text-xs" aria-label={breakdownText(programmeSplit)}>
+                <p className="font-semibold">Active students by programme</p>
+                {programmeSplit.map((c) => (
+                  <div key={c.programme ?? "none"} className="flex justify-between gap-6 tabular-nums">
+                    <span>{c.programme ? PROGRAMME_LABELS[c.programme] : "Not in a programme yet"}</span><span>{c.count}</span>
+                  </div>
+                ))}
+                <div className="flex justify-between gap-6 border-t border-border pt-1 font-semibold tabular-nums">
+                  <span>Total</span><span>{programmeSplit.reduce((a, c) => a + c.count, 0)}</span>
+                </div>
+              </div>
+            ) : undefined}
             hint={<span className={data.studentDelta > 0 ? "text-success" : "text-muted-foreground"}>{data.studentDelta > 0 ? `+${data.studentDelta}` : data.studentDelta} vs last term</span>}
           />
         </div>

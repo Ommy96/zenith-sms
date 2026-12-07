@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Layers, MoreHorizontal, Plus, Sparkles, Tags, Users } from "lucide-react";
+import { ChevronDown, ChevronRight, Layers, MoreHorizontal, Plus, Sparkles, Tags, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/contexts/TenantContext";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,8 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { EntityFormDialog } from "@/components/scaffolding/EntityFormDialog";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorRetry, StudentPicker, useFinanceStudents, useLookups, useNameMap } from "@/components/finance/shared";
+import { useProgrammes } from "@/hooks/useProgrammes";
+import { groupByProgramme, PROGRAMME_BADGES, PROGRAMME_LABELS, type Programme } from "@/lib/programmes";
 import { FEE_CATEGORIES, SCHOLAR_TYPES, kes, numericInput, refreshSetup, studentName } from "@/lib/finance/format";
 
 const SEED = [
@@ -225,8 +227,16 @@ function StructuresTab() {
   const lk = useLookups();
   const years = useNameMap(lk.data?.years); const grades = useNameMap(lk.data?.grades);
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ name: "", academic_year_id: "", grade_level_id: "all", scholar_type: "day", is_active: true });
+  const [form, setForm] = useState({ name: "", academic_year_id: "", grade_level_id: "all", programme: "all", scholar_type: "day", is_active: true });
   const canEdit = has_permission("fees.structure");
+  const programmes = useProgrammes(tenant?.id);
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const gradeProgramme = (gradeId: string | null): Programme | null =>
+    ((lk.data?.grades ?? []).find((g: any) => g.id === gradeId) as any)?.programme ?? null;
+  /** A structure's own programme, or the programme of the single grade level it is for. */
+  const programmeOf = (s: any): Programme | null => s.programme ?? gradeProgramme(s.grade_level_id);
+  const groups = groupByProgramme(q.data ?? [], programmeOf, programmes.order, programmes.offered).filter((g) => g.items.length > 0);
+  const formOptions = programmes.order.filter((p) => programmes.offered.includes(p));
 
   const save = async () => {
     const name = form.name.trim();
@@ -236,6 +246,7 @@ function StructuresTab() {
     const { data, error } = await supabase.from("fee_structures").insert({
       tenant_id: tenant!.id, name, academic_year_id: year,
       grade_level_id: form.grade_level_id === "all" ? null : form.grade_level_id,
+      programme: form.programme === "all" ? null : (form.programme as Programme),
       scholar_type: form.scholar_type, is_active: form.is_active,
     }).select("id").single();
     if (error) throw new Error("Could not create the fee structure");
@@ -248,7 +259,7 @@ function StructuresTab() {
   return (
     <div className="space-y-4 pt-2">
       <div className="flex justify-end">{canEdit && (
-        <Button size="sm" onClick={() => { setForm({ name: "", academic_year_id: lk.data?.currentYear ?? "", grade_level_id: "all", scholar_type: "day", is_active: true }); setOpen(true); }}>
+        <Button size="sm" onClick={() => { setForm({ name: "", academic_year_id: lk.data?.currentYear ?? "", grade_level_id: "all", programme: "all", scholar_type: "day", is_active: true }); setOpen(true); }}>
           <Plus className="h-4 w-4 mr-1" />New fee structure</Button>)}</div>
       {q.isLoading ? <Skeleton className="h-48 w-full" /> : !q.data?.length ? (
         <EmptyState icon={<Layers className="h-5 w-5" />} title="No fee structures yet" description="A fee structure bundles fee items with amounts per term, e.g. “Grade 1 Day Scholar 2026”." />
@@ -258,9 +269,23 @@ function StructuresTab() {
             <TableHead>Name</TableHead><TableHead>Academic year</TableHead><TableHead>Grade level</TableHead><TableHead>Scholar type</TableHead>
             <TableHead className="text-right">Line items</TableHead><TableHead className="text-right">Total per year</TableHead><TableHead>Active</TableHead>
           </TableRow></TableHeader>
-          <TableBody>{q.data.map((s: any) => (
+          <TableBody>{groups.map(({ programme, items }) => {
+            const key = programme ?? "all";
+            const open = !collapsed[key];
+            return [
+              <TableRow key={`h-${key}`} className="bg-muted/40 hover:bg-muted/40">
+                <TableCell colSpan={7} className="py-2">
+                  <button type="button" className="flex items-center gap-2 text-sm font-semibold" aria-expanded={open}
+                    onClick={() => setCollapsed((c) => ({ ...c, [key]: open }))}>
+                    {open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                    {programme ? PROGRAMME_LABELS[programme] : "All programmes"} <span className="font-normal text-muted-foreground">({items.length})</span>
+                  </button>
+                </TableCell>
+              </TableRow>,
+              ...(open ? items.map((s: any) => (
             <TableRow key={s.id} className="cursor-pointer" onClick={() => nav(`/finance/fees/structures/${s.id}`)}>
-              <TableCell className="font-medium text-primary">{s.name}</TableCell>
+              <TableCell className="font-medium text-primary">{s.name}
+                {programmeOf(s) && <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-secondary-foreground">{PROGRAMME_BADGES[programmeOf(s)!]}</span>}</TableCell>
               <TableCell>{years[s.academic_year_id] ?? "—"}</TableCell>
               <TableCell>{s.grade_level_id ? grades[s.grade_level_id] ?? "—" : "All grades"}</TableCell>
               <TableCell>{SCHOLAR_TYPES.find((t) => t.value === s.scholar_type)?.label ?? "—"}</TableCell>
@@ -268,7 +293,9 @@ function StructuresTab() {
               <TableCell className="text-right font-mono">{kes((s.fee_structure_items ?? []).reduce((a: number, i: any) => a + Number(i.amount), 0))}</TableCell>
               <TableCell>{s.is_active ? "Active" : "Inactive"}</TableCell>
             </TableRow>
-          ))}</TableBody>
+              )) : []),
+            ];
+          })}</TableBody>
         </Table></div>
       )}
       <EntityFormDialog open={open} onOpenChange={setOpen} title="New fee structure" onSubmit={save} submitLabel="Create">
@@ -280,11 +307,16 @@ function StructuresTab() {
               <SelectContent>{lk.data?.years.map((y: any) => <SelectItem key={y.id} value={y.id}>{y.name}</SelectItem>)}</SelectContent>
             </Select></div>
           <div><Label>Grade level</Label>
-            <Select value={form.grade_level_id} onValueChange={(v) => setForm({ ...form, grade_level_id: v })}>
+            <Select value={form.grade_level_id} onValueChange={(v) => setForm({ ...form, grade_level_id: v, programme: gradeProgramme(v) ?? form.programme })}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent><SelectItem value="all">All grades</SelectItem>{lk.data?.grades.map((g: any) => <SelectItem key={g.id} value={g.id}>{g.name}</SelectItem>)}</SelectContent>
             </Select></div>
         </div>
+        <div><Label>Programme (optional)</Label>
+          <Select value={form.programme} onValueChange={(v) => setForm({ ...form, programme: v })}>
+            <SelectTrigger aria-label="Programme"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="all">All programmes</SelectItem>{formOptions.map((p) => <SelectItem key={p} value={p}>{PROGRAMME_LABELS[p]}</SelectItem>)}</SelectContent>
+          </Select></div>
         <div><Label>Scholar type</Label>
           <Select value={form.scholar_type} onValueChange={(v) => setForm({ ...form, scholar_type: v })}>
             <SelectTrigger><SelectValue /></SelectTrigger>

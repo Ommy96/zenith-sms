@@ -11,6 +11,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useProgrammes } from "@/hooks/useProgrammes";
+import { fetchClassRefs, PROGRAMME_LABELS, studentProgramme, type Programme } from "@/lib/programmes";
 
 interface ReportData {
   title: string;
@@ -33,8 +36,13 @@ export default function Reports() {
   const [loading, setLoading] = useState<string | null>(null);
   const [report, setReport] = useState<ReportData | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [reportType, setReportType] = useState<string | null>(null);
+  /** Programme filter for the student report: "all", a programme, or "none" (students not in any programme). */
+  const [programmeFilter, setProgrammeFilter] = useState<string>("all");
+  const programmes = useProgrammes(schoolId);
+  const filterOptions = programmes.order.filter((p) => programmes.offered.includes(p) || programmes.grades.some((g) => g.programme === p));
 
-  const generateReport = async (type: string) => {
+  const generateReport = async (type: string, programme: string = "all") => {
     if (!schoolId) return;
     setLoading(type);
 
@@ -42,10 +50,16 @@ export default function Reports() {
       let data: ReportData | null = null;
 
       if (type === "students") {
-        const { data: students } = await supabase
-          .from("students").select("grade, gender, status, created_at")
+        const { data: students, error: studentsError } = await supabase
+          .from("students").select("grade, gender, status, created_at, current_class_id")
           .eq("tenant_id", schoolId);
-        const s = students || [];
+        if (studentsError) throw new Error("We couldn't load the students for this report.");
+        const classRefs = programme === "all" ? [] : await fetchClassRefs(schoolId);
+        const s = (students || []).filter((st) => {
+          if (programme === "all") return true;
+          const p = studentProgramme(st, classRefs, programmes.grades);
+          return programme === "none" ? p === null : p === programme;
+        });
         const grades: Record<string, number> = {};
         s.forEach(st => { const g = st.grade || "Unassigned"; grades[g] = (grades[g] || 0) + 1; });
         const active = s.filter(st => st.status === "active").length;
@@ -53,7 +67,8 @@ export default function Reports() {
         const female = s.filter(st => st.gender === "female").length;
 
         data = {
-          title: "Student Enrollment Report",
+          title: programme === "all" ? "Student Enrollment Report"
+            : `Student Enrollment Report — ${programme === "none" ? "Not in a programme" : PROGRAMME_LABELS[programme as Programme]}`,
           summary: [
             { label: "Total Students", value: String(s.length) },
             { label: "Active", value: String(active), trend: "up" },
@@ -66,6 +81,7 @@ export default function Reports() {
             Percentage: `${Math.round((count / s.length) * 100)}%`,
           })),
         };
+        setProgrammeFilter(programme);
       }
 
       if (type === "finance") {
@@ -204,6 +220,7 @@ export default function Reports() {
 
       if (data) {
         setReport(data);
+        setReportType(type);
         setDialogOpen(true);
       }
     } catch (e: any) {
@@ -271,6 +288,21 @@ export default function Reports() {
               <DialogHeader>
                 <DialogTitle>{report.title}</DialogTitle>
               </DialogHeader>
+
+              {reportType === "students" && (
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted-foreground">Programme</span>
+                  <Select value={programmeFilter} onValueChange={(v) => generateReport("students", v)} disabled={loading === "students"}>
+                    <SelectTrigger className="h-8 w-56 text-sm" aria-label="Programme"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All programmes</SelectItem>
+                      {filterOptions.map((p) => <SelectItem key={p} value={p}>{PROGRAMME_LABELS[p]}</SelectItem>)}
+                      <SelectItem value="none">Not in a programme</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {loading === "students" && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
+                </div>
+              )}
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-2">
                 {report.summary.map(s => (
