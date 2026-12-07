@@ -1812,6 +1812,7 @@ export type Database = {
           id: string
           is_active: boolean
           name: string
+          programme: Database["public"]["Enums"]["school_programme_enum"] | null
           scholar_type: string | null
           tenant_id: string
           updated_at: string
@@ -1824,6 +1825,9 @@ export type Database = {
           id?: string
           is_active?: boolean
           name: string
+          programme?:
+            | Database["public"]["Enums"]["school_programme_enum"]
+            | null
           scholar_type?: string | null
           tenant_id: string
           updated_at?: string
@@ -1835,6 +1839,9 @@ export type Database = {
           id?: string
           is_active?: boolean
           name?: string
+          programme?:
+            | Database["public"]["Enums"]["school_programme_enum"]
+            | null
           scholar_type?: string | null
           tenant_id?: string
           updated_at?: string
@@ -1872,6 +1879,7 @@ export type Database = {
           max_age: number | null
           min_age: number | null
           name: string
+          programme: Database["public"]["Enums"]["school_programme_enum"] | null
           sort_order: number
           stage: Database["public"]["Enums"]["grade_stage_enum"] | null
           tenant_id: string
@@ -1886,6 +1894,9 @@ export type Database = {
           max_age?: number | null
           min_age?: number | null
           name: string
+          programme?:
+            | Database["public"]["Enums"]["school_programme_enum"]
+            | null
           sort_order?: number
           stage?: Database["public"]["Enums"]["grade_stage_enum"] | null
           tenant_id: string
@@ -1899,6 +1910,9 @@ export type Database = {
           max_age?: number | null
           min_age?: number | null
           name?: string
+          programme?:
+            | Database["public"]["Enums"]["school_programme_enum"]
+            | null
           sort_order?: number
           stage?: Database["public"]["Enums"]["grade_stage_enum"] | null
           tenant_id?: string
@@ -6876,6 +6890,42 @@ export type Database = {
           },
         ]
       }
+      tenant_programmes: {
+        Row: {
+          created_at: string
+          display_order: number
+          is_offered: boolean
+          programme: Database["public"]["Enums"]["school_programme_enum"]
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_order?: number
+          is_offered?: boolean
+          programme: Database["public"]["Enums"]["school_programme_enum"]
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_order?: number
+          is_offered?: boolean
+          programme?: Database["public"]["Enums"]["school_programme_enum"]
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_programmes_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenant_settings: {
         Row: {
           created_at: string
@@ -7595,6 +7645,11 @@ export type Database = {
         | "other"
         | "sports"
         | "staffroom"
+      school_programme_enum:
+        | "pre_primary"
+        | "primary"
+        | "junior_secondary"
+        | "senior_secondary"
       staff_status_enum:
         | "active"
         | "on_leave"
@@ -7801,6 +7856,12 @@ export const Constants = {
         "other",
         "sports",
         "staffroom",
+      ],
+      school_programme_enum: [
+        "pre_primary",
+        "primary",
+        "junior_secondary",
+        "senior_secondary",
       ],
       staff_status_enum: [
         "active",
