@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Loader2, Save, Trash2, Plus, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -149,7 +149,7 @@ export default function StudentEdit() {
           _dirty: false,
         })),
       );
-      setClasses(cls ?? []);
+      setClasses((cls ?? []) as any);
       setLoading(false);
     })();
     return () => { active = false; };

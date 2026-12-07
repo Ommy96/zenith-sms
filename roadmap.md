@@ -1,4 +1,11 @@
 # Stage 2 roadmap
+## Kenya 2026 compliance corrections
+- [x] NEMIS → KEMIS in the database (student UPI, school code), background functions and every screen; old page address redirects
+- [x] KCPE removed (column was empty); KPSEA and KJSEA index numbers added; KCSE kept and noted as 8-4-4 only; KJSEA shows for Grade 9 only (owner confirmed)
+- [x] KEMIS readiness page with missing-data list, row links that mark the missing fields, and CSV export
+- [ ] KEMIS submission file in the Ministry's format (deferred: official column layout not confirmed)
+- [ ] `kemis-import`, `kemis-credentials` and `compliance-export` do not work with the rebuilt database (old membership table and permission check; no credentials table) — separate repair job
+- [ ] Signed-in walkthrough steps 1–6 and the two screenshots (blocked: external unmanaged sign-in)
 ## Programme grouping
 - [x] Programme on grade levels and fee structures, programmes-offered table (Karama seeded), existing grade levels placed
 - [x] Settings → School "Programmes offered"; Classes, Grade Levels and Fee Structures grouped; dashboard split; student report filter
