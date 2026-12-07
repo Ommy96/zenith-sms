@@ -62,7 +62,7 @@ describe("term rules", () => {
   });
   it("refuses a Term 2 dated before Term 1", () => {
     const e = validateTerms(Y2027, [t(2, "2027-01-04", "2027-02-01")], [t(1, "2027-03-01", "2027-04-09")]);
-    expect(e[2].end_date).toBe("Term 2 cannot end after Term 1 starts (1 Mar 2027).");
+    expect(e[2].start_date).toBe("Term 2 cannot start before Term 1 ends (9 Apr 2027).");
   });
 });
 
