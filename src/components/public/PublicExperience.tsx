@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Check, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { SteppedSummit } from "@/components/public/SteppedSummit";
 
 const THEME_KEY = "zenith.public-theme";
 
@@ -22,7 +23,7 @@ export function usePublicTheme() {
 export function ZenithMark({ compact = false }: { compact?: boolean }) {
   return (
     <Link to="/" className="inline-flex items-center gap-3" aria-label="Zenith home">
-      <img src="/logo-mark.svg" alt="" className="h-9 w-9 rounded-md" />
+      <SteppedSummit className="h-11 w-11" />
       <span>
         <span className="zenith-wordmark block text-lg font-medium text-foreground">Zenith</span>
         {!compact && <span className="block text-xs text-muted-foreground">School Operating System</span>}

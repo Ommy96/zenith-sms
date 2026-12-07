@@ -10,7 +10,7 @@ import { adminClient, authErrorResponse, authedUser } from "../_shared/auth.ts";
 import { requireOwnsResource } from "../_shared/ownership.ts";
 import { corsHeaders, jsonResponse } from "../_shared/messaging.ts";
 
-const TEMPLATE = "midnight-neon-v1";
+const TEMPLATE = "ocean-breeze-v1";
 const SIGNED_URL_TTL = 60 * 60 * 24 * 30;
 
 function money(n: number, currency: string) {
@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
 
     const W = 595.28, H = 841.89, M = 56.7, CW = W - M * 2;
     const C = {
-      brand: rgb(0.486, 0.227, 0.929), brandSoft: rgb(0.929, 0.914, 0.996), cyanSoft: rgb(0.812, 0.980, 0.996), warnSoft: rgb(0.996, 0.976, 0.765), warnText: rgb(0.522, 0.302, 0.055),
+      brand: rgb(0.043, 0.239, 0.569), brandSoft: rgb(0.910, 0.965, 1.000), tintSoft: rgb(0.910, 0.965, 1.000), warnSoft: rgb(0.996, 0.976, 0.765), warnText: rgb(0.522, 0.302, 0.055),
       ink: rgb(0.102, 0.122, 0.157), secondary: rgb(0.290, 0.310, 0.345), muted: rgb(0.420, 0.400, 0.350),
       border: rgb(0.898, 0.898, 0.878), paper: rgb(0.992, 0.992, 0.984),
     };
@@ -95,8 +95,8 @@ Deno.serve(async (req) => {
     const schoolName = tenant?.name ?? "School";
     if (!logo) {
       const mark = schoolName.trim().split(/\s+/).slice(0, 2).map((p: string) => p[0]).join("").toUpperCase();
-      page.drawCircle({ x: W / 2, y: y - 31, size: 31, color: C.brandSoft });
-      center(mark, y - 38, 20, bold, C.brand); y -= 76;
+      page.drawCircle({ x: W / 2, y: y - 31, size: 31, color: C.brand });
+      center(mark, y - 38, 20, bold, rgb(1, 1, 1)); y -= 76;
     }
     center(fit(schoolName, CW, 24, bold), y, 24, bold, C.brand); y -= 19;
     const contact = [tenant?.address, tenant?.phone, tenant?.email].filter(Boolean).join("  ·  ");
@@ -131,7 +131,7 @@ Deno.serve(async (req) => {
 
     // Amount received card: label left, large brand amount right.
     y -= 8;
-    page.drawRectangle({ x: M, y: y - 56, width: CW, height: 56, color: C.cyanSoft, borderColor: C.cyanSoft, borderWidth: 0 });
+    page.drawRectangle({ x: M, y: y - 56, width: CW, height: 56, color: C.tintSoft, borderColor: C.tintSoft, borderWidth: 0 });
     text("AMOUNT RECEIVED", M + 16, y - 32, 9, bold, C.muted);
     right(money(receipt.amount, currency), W - M - 16, y - 36, 22, bold, C.brand);
     y -= 84;

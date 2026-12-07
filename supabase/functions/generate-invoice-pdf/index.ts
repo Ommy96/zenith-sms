@@ -12,12 +12,12 @@ const corsHeaders = {
 };
 
 const COLORS = {
-  brand: rgb(0.486, 0.227, 0.929), brandSoft: rgb(0.929, 0.914, 0.996), cyanSoft: rgb(0.812, 0.980, 0.996), warnSoft: rgb(0.996, 0.976, 0.765), warnText: rgb(0.522, 0.302, 0.055),
+  brand: rgb(0.043, 0.239, 0.569), brandSoft: rgb(0.910, 0.965, 1.000), tintSoft: rgb(0.910, 0.965, 1.000), warnSoft: rgb(0.996, 0.976, 0.765), warnText: rgb(0.522, 0.302, 0.055),
   ink: rgb(0.102, 0.122, 0.157), secondary: rgb(0.290, 0.310, 0.345), muted: rgb(0.420, 0.400, 0.350),
   border: rgb(0.898, 0.898, 0.878), tableHead: rgb(0.961, 0.961, 0.941), rowAlt: rgb(0.980, 0.980, 0.969),
   successSoft: rgb(0.878, 0.973, 0.941), successText: rgb(0.024, 0.373, 0.275),
   dangerSoft: rgb(0.996, 0.910, 0.910), dangerText: rgb(0.600, 0.106, 0.106),
-  infoSoft: rgb(0.886, 0.925, 0.996), infoText: rgb(0.114, 0.306, 0.847),
+  infoSoft: rgb(0.851, 0.929, 0.992), infoText: rgb(0.047, 0.376, 0.659),
   neutralSoft: rgb(0.925, 0.925, 0.918), neutralText: rgb(0.300, 0.300, 0.290),
 };
 const PAGE = { width: 595.28, height: 841.89, margin: 56.7, footerTop: 45, contentBottom: 69 };
@@ -80,8 +80,8 @@ Deno.serve(async (req) => {
     const schoolName = tenant?.name || 'School';
     if (!logo) {
       const mark = schoolName.trim().split(/\s+/).slice(0, 2).map((p: string) => p[0]).join('').toUpperCase();
-      page.drawCircle({ x: PAGE.width / 2, y: y - 31, size: 31, color: COLORS.brandSoft });
-      center(mark, y - 38, 20, bold, COLORS.brand); y -= 74;
+      page.drawCircle({ x: PAGE.width / 2, y: y - 31, size: 31, color: COLORS.brand });
+      center(mark, y - 38, 20, bold, rgb(1, 1, 1)); y -= 74;
     }
     center(schoolName, y, 24, bold, COLORS.brand); y -= 19;
     const contact = [tenant?.address, tenant?.phone, tenant?.email].filter(Boolean).join('  ·  ');
@@ -96,7 +96,7 @@ Deno.serve(async (req) => {
     const status = String(inv.status || 'draft');
     const label = status === 'written_off' ? 'Voided' : status.charAt(0).toUpperCase() + status.slice(1);
     const [bg, fg] = status === 'paid' ? [COLORS.successSoft, COLORS.successText] : status === 'overdue' ? [COLORS.dangerSoft, COLORS.dangerText]
-      : status === 'partial' ? [COLORS.warnSoft, COLORS.warnText] : status === 'issued' ? [COLORS.infoSoft, COLORS.infoText] : [COLORS.neutralSoft, COLORS.neutralText];
+      : status === 'partial' || status === 'issued' ? [COLORS.infoSoft, COLORS.infoText] : [COLORS.neutralSoft, COLORS.neutralText];
     const cw = bold.widthOfTextAtSize(label, 9) + 18;
     page.drawRectangle({ x: PAGE.width - PAGE.margin - cw, y: y - 5, width: cw, height: 19, color: bg });
     text(label, PAGE.width - PAGE.margin - cw + 9, y + 1, { size: 9, f: bold, color: fg });
@@ -104,7 +104,7 @@ Deno.serve(async (req) => {
 
     // Bill-to card + dates.
     const cardH = 92;
-    page.drawRectangle({ x: PAGE.margin, y: y - cardH, width: W, height: cardH, color: COLORS.cyanSoft });
+    page.drawRectangle({ x: PAGE.margin, y: y - cardH, width: W, height: cardH, color: COLORS.tintSoft });
     const st = inv.students as any;
     text('BILL TO', PAGE.margin + 16, y - 20, { size: 8, f: bold, color: COLORS.muted });
     text([st?.first_name, st?.middle_name, st?.last_name].filter(Boolean).join(' '), PAGE.margin + 16, y - 38, { size: 12.5, f: bold, max: 260 });
@@ -154,7 +154,7 @@ Deno.serve(async (req) => {
       text(k, PAGE.width - PAGE.margin - 230, y, { size: 10, f: strong ? bold : font, color: strong ? COLORS.ink : COLORS.muted });
       right(fmt(v), PAGE.width - PAGE.margin - 8, y, 10, strong ? bold : font); y -= 18;
     });
-    page.drawRectangle({ x: PAGE.width - PAGE.margin - 240, y: y - 12, width: 240, height: 30, color: COLORS.cyanSoft });
+    page.drawRectangle({ x: PAGE.width - PAGE.margin - 240, y: y - 12, width: 240, height: 30, color: COLORS.tintSoft });
     text('Balance due', PAGE.width - PAGE.margin - 230, y, { size: 11, f: bold });
     right(fmt(inv.balance), PAGE.width - PAGE.margin - 8, y, 13, bold, COLORS.brand);
     y -= 44;

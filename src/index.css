@@ -4,20 +4,20 @@
 
 @layer base {
   :root {
-    /* === Zenith Midnight Neon surfaces === */
-    --background: 222 47% 11%;
-    --surface: 221 42% 14%;
-    --surface-elevated: 217 33% 18%;
-    --surface-hover: 217 30% 22%;
-    --surface-sunken: 223 50% 8%;
+    /* === Zenith Ocean Breeze surfaces === */
+    --background: 218 81% 11%;
+    --surface: 218 64% 15%;
+    --surface-elevated: 217 52% 19%;
+    --surface-hover: 217 45% 23%;
+    --surface-sunken: 219 85% 8%;
 
     /* Text scale */
-    --text-primary: 210 40% 96%;
-    --text-secondary: 215 20% 70%;
-    --text-tertiary: 215 16% 57%;
-    --text-muted: 215 14% 45%;
-    --text-disabled: 215 14% 32%;
-    --text-inverse: 222 47% 11%;
+    --text-primary: 204 70% 96%;
+    --text-secondary: 212 35% 76%;
+    --text-tertiary: 213 24% 62%;
+    --text-muted: 214 20% 50%;
+    --text-disabled: 215 22% 36%;
+    --text-inverse: 218 81% 11%;
 
     /* shadcn aliases */
     --foreground: var(--text-primary);
@@ -27,15 +27,15 @@
     --popover-foreground: var(--text-primary);
 
     /* === Zenith brand accent === */
-    --accent: 188 86% 53%;
-    --accent-hover: 188 86% 45%;
-    --accent-active: 189 94% 38%;
-    --accent-soft: 188 86% 53% / 0.15;
+    --accent: 205 88% 59%;
+    --accent-hover: 205 80% 50%;
+    --accent-active: 206 82% 42%;
+    --accent-soft: 205 88% 59% / 0.15;
     --accent-foreground: var(--text-inverse);
 
-    --primary: 262 83% 58%;
-    --primary-foreground: 0 0% 100%;
-    --primary-hover: 263 70% 50%;
+    --primary: 205 88% 59%;
+    --primary-foreground: 218 81% 11%;
+    --primary-hover: 205 90% 68%;
     --accent-soft-fg: var(--accent);
 
     --secondary: var(--surface-elevated);
@@ -56,15 +56,15 @@
     --destructive: var(--danger);
     --destructive-foreground: var(--danger-foreground);
     --destructive-soft: var(--danger-soft);
-    --info: 217 91% 60%;
-    --info-soft: 217 91% 60% / 0.15;
-    --info-foreground: 214 100% 97%;
+    --info: 205 88% 59%;
+    --info-soft: 205 88% 59% / 0.15;
+    --info-foreground: 204 100% 96%;
 
     /* === Borders === */
-    --border: 217 30% 20%;
-    --border-strong: 217 28% 27%;
-    --border-focus: 262 83% 58% / 0.5;
-    --input: 217 28% 28%;
+    --border: 217 48% 21%;
+    --border-strong: 217 42% 29%;
+    --border-focus: 205 88% 59% / 0.5;
+    --input: 217 42% 30%;
     --ring: var(--primary);
 
     /* === Radius scale (pinned values) === */
@@ -84,22 +84,23 @@
     --shadow-popover: 0 12px 24px -8px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.06);
 
     /* === Sidebar (seamless with surface, NOT a separate panel) === */
-    --sidebar-background: var(--surface);
+    --sidebar-background: 218 81% 11%;
     --sidebar-foreground: var(--text-secondary);
     --sidebar-primary: var(--primary);
     --sidebar-primary-foreground: var(--primary-foreground);
-    --sidebar-accent: 262 83% 58% / 0.18;
-    --sidebar-accent-foreground: 255 92% 76%;
+    --sidebar-accent: 205 88% 59% / 0.18;
+    --sidebar-accent-foreground: 205 92% 74%;
     --sidebar-border: var(--border);
     --sidebar-ring: var(--primary);
 
     /* Data visualization */
-    --chart-1: 262 83% 58%;
+    --chart-1: 205 88% 59%;
     --chart-2: 160 84% 39%;
-    --chart-3: 217 91% 60%;
-    --chart-4: 255 92% 76%;
-    --chart-5: 330 81% 60%;
-    --chart-6: 188 86% 53%;
+    --chart-3: 218 80% 52%;
+    --chart-4: 170 68% 70%;
+    --chart-5: 204 90% 85%;
+    --tooltip: 219 85% 8%;
+    --chart-6: 213 30% 60%;
   }
 
   /* The authenticated app's legacy toggle adds `.dark`; with dark now the
@@ -107,30 +108,30 @@
      migrated to the shared data-theme preference. */
   .dark,
   [data-theme="light"] {
-    --background: 251 91% 95%;
+    --background: 203 100% 95%;
     --surface: 0 0% 100%;
-    --surface-elevated: 250 75% 97%;
-    --surface-hover: 250 70% 94%;
-    --surface-sunken: 251 75% 93%;
-    --text-primary: 222 47% 11%;
-    --text-secondary: 222 20% 32%;
-    --text-tertiary: 222 12% 46%;
-    --text-muted: 222 10% 57%;
-    --text-disabled: 222 10% 72%;
+    --surface-elevated: 204 100% 97%;
+    --surface-hover: 204 90% 93%;
+    --surface-sunken: 204 80% 92%;
+    --text-primary: 218 81% 11%;
+    --text-secondary: 218 35% 28%;
+    --text-tertiary: 218 18% 44%;
+    --text-muted: 218 14% 55%;
+    --text-disabled: 218 14% 72%;
     --text-inverse: 0 0% 100%;
     --foreground: var(--text-primary);
     --card: var(--surface);
     --card-foreground: var(--text-primary);
     --popover: var(--surface);
     --popover-foreground: var(--text-primary);
-    --accent: 192 91% 36%;
-    --accent-hover: 193 82% 31%;
-    --accent-active: 194 70% 27%;
-    --accent-soft: 188 86% 53% / 0.16;
-    --accent-foreground: 0 0% 100%;
-    --primary: 262 83% 58%;
+    --accent: 205 88% 59%;
+    --accent-hover: 205 80% 50%;
+    --accent-active: 206 82% 42%;
+    --accent-soft: 205 88% 59% / 0.16;
+    --accent-foreground: 218 81% 11%;
+    --primary: 218 86% 31%;
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 263 70% 50%;
+    --primary-hover: 218 87% 24%;
     --secondary: var(--surface-elevated);
     --secondary-foreground: var(--text-primary);
     --muted: var(--surface-elevated);
@@ -147,13 +148,13 @@
     --destructive: var(--danger);
     --destructive-foreground: var(--text-inverse);
     --destructive-soft: var(--danger-soft);
-    --info: 221 83% 53%;
-    --info-soft: 221 83% 53% / 0.10;
-    --info-foreground: 224 64% 33%;
-    --border: 250 35% 88%;
-    --border-strong: 250 28% 80%;
-    --border-focus: 262 83% 58% / 0.4;
-    --input: 250 28% 80%;
+    --info: 205 85% 42%;
+    --info-soft: 205 85% 42% / 0.10;
+    --info-foreground: 211 80% 28%;
+    --border: 207 50% 87%;
+    --border-strong: 208 38% 78%;
+    --border-focus: 218 86% 31% / 0.4;
+    --input: 208 38% 78%;
     --ring: var(--primary);
     --shadow-xs: 0 1px 2px rgb(26 31 40 / 0.04);
     --shadow-sm: 0 1px 3px rgb(26 31 40 / 0.08);
@@ -164,16 +165,17 @@
     --sidebar-foreground: var(--text-secondary);
     --sidebar-primary: var(--primary);
     --sidebar-primary-foreground: var(--primary-foreground);
-    --sidebar-accent: 262 83% 58% / 0.10;
-    --sidebar-accent-foreground: 263 70% 50%;
+    --sidebar-accent: 218 86% 31% / 0.10;
+    --sidebar-accent-foreground: 218 87% 24%;
     --sidebar-border: var(--border);
     --sidebar-ring: var(--primary);
-    --chart-1: 262 83% 58%;
+    --chart-1: 218 86% 31%;
     --chart-2: 161 94% 30%;
-    --chart-3: 221 83% 53%;
-    --chart-4: 255 80% 66%;
-    --chart-5: 330 81% 52%;
-    --chart-6: 192 91% 36%;
+    --chart-3: 205 88% 59%;
+    --chart-4: 170 68% 70%;
+    --chart-5: 213 30% 50%;
+    --chart-6: 204 80% 78%;
+    --tooltip: 218 81% 11%;
     color-scheme: light;
   }
 }
@@ -244,34 +246,34 @@
 
 /* Scoped public experience — authenticated product pages retain the base tokens above. */
 .zenith-public {
-  --background: 222 47% 11%;
-  --surface: 221 42% 14%;
-  --surface-elevated: 217 33% 18%;
-  --surface-sunken: 223 50% 8%;
-  --text-primary: 210 40% 96%;
-  --text-secondary: 215 20% 70%;
-  --text-tertiary: 215 16% 57%;
-  --text-muted: 215 14% 45%;
+  --background: 218 81% 11%;
+  --surface: 218 64% 15%;
+  --surface-elevated: 217 52% 19%;
+  --surface-sunken: 219 85% 8%;
+  --text-primary: 204 70% 96%;
+  --text-secondary: 212 35% 76%;
+  --text-tertiary: 213 24% 62%;
+  --text-muted: 214 20% 50%;
   --foreground: var(--text-primary);
   --card: var(--surface);
   --card-foreground: var(--text-primary);
   --popover: var(--surface-elevated);
   --popover-foreground: var(--text-primary);
-  --primary: 262 83% 58%;
-  --primary-foreground: 0 0% 100%;
-  --primary-hover: 263 70% 50%;
-  --accent: 188 86% 53%;
-  --accent-hover: 188 86% 45%;
-  --accent-soft: 188 86% 53% / 0.15;
-  --accent-foreground: 222 47% 11%;
-  --secondary: 217 33% 18%;
+  --primary: 205 88% 59%;
+  --primary-foreground: 218 81% 11%;
+  --primary-hover: 205 90% 68%;
+  --accent: 205 88% 59%;
+  --accent-hover: 205 80% 50%;
+  --accent-soft: 205 88% 59% / 0.15;
+  --accent-foreground: 218 81% 11%;
+  --secondary: 217 52% 19%;
   --secondary-foreground: var(--text-primary);
-  --muted: 217 33% 18%;
+  --muted: 217 52% 19%;
   --muted-foreground: var(--text-secondary);
-  --border: 217 30% 20%;
-  --border-strong: 217 28% 27%;
-  --input: 217 28% 28%;
-  --ring: 262 83% 58%;
+  --border: 217 48% 21%;
+  --border-strong: 217 42% 29%;
+  --input: 217 42% 30%;
+  --ring: 205 88% 59%;
   --success: 160 84% 39%;
   --success-soft: 160 84% 39% / 0.12;
   --success-foreground: 160 84% 70%;
@@ -281,41 +283,41 @@
   --destructive: var(--danger);
   --destructive-foreground: var(--text-primary);
   --warning: 53 84% 47%;
-  --shadow-sm: 0 1px 2px hsl(223 50% 4% / 0.24);
-  --shadow-md: 0 10px 28px hsl(223 50% 4% / 0.22);
+  --shadow-sm: 0 1px 2px hsl(219 85% 4% / 0.24);
+  --shadow-md: 0 10px 28px hsl(219 85% 4% / 0.22);
   color-scheme: dark;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .zenith-public[data-theme="light"] {
-  --background: 251 91% 95%;
+  --background: 203 100% 95%;
   --surface: 0 0% 100%;
-  --surface-elevated: 250 75% 97%;
-  --surface-sunken: 251 75% 93%;
-  --text-primary: 222 47% 11%;
-  --text-secondary: 222 20% 32%;
-  --text-tertiary: 222 12% 46%;
-  --text-muted: 222 10% 57%;
+  --surface-elevated: 204 100% 97%;
+  --surface-sunken: 204 80% 92%;
+  --text-primary: 218 81% 11%;
+  --text-secondary: 218 35% 28%;
+  --text-tertiary: 218 18% 44%;
+  --text-muted: 218 14% 55%;
   --foreground: var(--text-primary);
   --card: var(--surface);
   --card-foreground: var(--text-primary);
   --popover: var(--surface);
   --popover-foreground: var(--text-primary);
-  --primary: 262 83% 58%;
+  --primary: 218 86% 31%;
   --primary-foreground: 0 0% 100%;
-  --primary-hover: 263 70% 50%;
-  --accent: 192 91% 36%;
-  --accent-hover: 193 82% 31%;
-  --accent-soft: 188 86% 53% / 0.16;
-  --accent-foreground: 0 0% 100%;
-  --secondary: 250 75% 97%;
+  --primary-hover: 218 87% 24%;
+  --accent: 205 88% 59%;
+  --accent-hover: 205 80% 50%;
+  --accent-soft: 205 88% 59% / 0.16;
+  --accent-foreground: 218 81% 11%;
+  --secondary: 204 100% 97%;
   --secondary-foreground: var(--text-primary);
-  --muted: 250 75% 97%;
+  --muted: 204 100% 97%;
   --muted-foreground: var(--text-secondary);
-  --border: 250 35% 88%;
-  --border-strong: 250 28% 80%;
-  --input: 250 28% 80%;
-  --ring: 262 83% 58%;
+  --border: 207 50% 87%;
+  --border-strong: 208 38% 78%;
+  --input: 208 38% 78%;
+  --ring: 218 86% 31%;
   --success: 161 94% 30%;
   --danger: 0 72% 51%;
   color-scheme: light;
@@ -348,17 +350,20 @@
 }
 
 /* Finalized product identity; authenticated tenant surfaces are unchanged. */
-:root { --brand-purple: 262 83% 58%; --brand-flag: 188 86% 53%; }
+/* Ocean Breeze: sky steps on dark surfaces, navy on light; the mint flag is the same in both. */
+:root { --brand-navy: 218 86% 31%; --brand-step: 205 88% 59%; --brand-flag: 170 68% 70%; }
+.dark, [data-theme="light"] { --brand-step: var(--brand-navy); }
 .zenith-wordmark, .zenith-landing h1, .zenith-landing h2 { font-family: "Space Grotesk", Inter, system-ui, sans-serif; letter-spacing: 0; }
 .zenith-landing[data-theme="dark"] {
-  --background: 222 47% 11%; --surface: 221 42% 14%; --card: var(--surface);
-  --surface-elevated: 217 33% 18%; --foreground: 0 0% 100%;
-  --text-primary: 0 0% 100%; --text-secondary: 215 20% 70%; --muted-foreground: var(--text-secondary);
-  --primary: var(--brand-purple); --accent: var(--brand-flag); --ring: var(--brand-purple);
-  --primary-foreground: 0 0% 100%; --border: 217 30% 22%; --input: var(--border);
-  --secondary: 217 33% 18%; --secondary-foreground: var(--foreground); --muted: var(--secondary);
+  --background: 218 81% 11%; --surface: 218 64% 15%; --card: var(--surface);
+  --surface-elevated: 217 52% 19%; --foreground: 0 0% 100%;
+  --text-primary: 0 0% 100%; --text-secondary: 212 35% 76%; --muted-foreground: var(--text-secondary);
+  --primary: var(--brand-step); --accent: var(--brand-step); --ring: var(--brand-step);
+  --primary-foreground: 218 81% 11%; --accent-foreground: 218 81% 11%; --border: 217 48% 21%; --input: var(--border);
+  --secondary: 217 52% 19%; --secondary-foreground: var(--foreground); --muted: var(--secondary);
+  --brand-step: 205 88% 59%;
 }
-.zenith-summit path { fill: hsl(var(--brand-purple)); }
+.zenith-summit path { fill: hsl(var(--brand-step)); }
 .zenith-summit .flag { fill: hsl(var(--brand-flag)); }
 @keyframes stepIn {
   0%   { opacity: 0; transform: translateY(16px); }
@@ -395,3 +400,7 @@
     flagPulse 2.4s ease-in-out 1.5s infinite;
 }
 @media (prefers-reduced-motion: reduce) { .animated-mark path, .animated-mark circle { animation: none; } }
+
+/* Ocean Breeze landing accents */
+.zenith-brand-hero { background: linear-gradient(180deg, hsl(219 85% 8%) 0%, hsl(218 81% 11%) 55%, hsl(218 72% 17%) 100%); }
+.zenith-cta:hover { background-color: hsl(var(--brand-navy)); color: hsl(0 0% 100%); }

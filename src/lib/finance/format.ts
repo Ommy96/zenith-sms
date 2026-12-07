@@ -36,7 +36,7 @@ export const methodLabel = (m?: string | null) =>
 export const INVOICE_STATUS: Record<string, { label: string; className: string }> = {
   draft: { label: "Draft", className: "bg-muted text-muted-foreground" },
   issued: { label: "Issued", className: "bg-info/15 text-info" },
-  partial: { label: "Partial", className: "bg-warning/15 text-warning" },
+  partial: { label: "Partial", className: "bg-info/15 text-info" },
   paid: { label: "Paid", className: "bg-success/15 text-success" },
   overdue: { label: "Overdue", className: "bg-destructive/15 text-destructive" },
   cancelled: { label: "Cancelled", className: "bg-muted text-muted-foreground line-through" },

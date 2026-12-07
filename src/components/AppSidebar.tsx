@@ -8,6 +8,7 @@ import {
   Lock,
   ClipboardCheck, Crown, Activity as ActivityIcon,
 } from "lucide-react";
+import { SteppedSummit } from "@/components/public/SteppedSummit";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
@@ -231,7 +232,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <SidebarHeader className="px-3 py-3 border-b border-sidebar-border">
         <div className={cn("flex items-center gap-3", collapsed && "justify-center")}>
-          <img src="/logo-mark.svg" alt="Zenith" className="h-8 w-8 shrink-0 rounded-md" />
+          <SteppedSummit className="h-8 w-8 shrink-0" />
           {!collapsed && (
             <div className="flex flex-col min-w-0">
               <span className="zenith-wordmark text-sm font-medium text-foreground truncate">Zenith</span>

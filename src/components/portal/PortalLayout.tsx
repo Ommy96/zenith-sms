@@ -1,4 +1,5 @@
 import { ReactNode, useState } from "react";
+import { SteppedSummit } from "@/components/public/SteppedSummit";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Home, Wallet, CalendarCheck, FileText, MessageSquare, User, ChevronDown, LogOut } from "lucide-react";
 import { usePortal } from "@/contexts/PortalContext";
@@ -78,7 +79,7 @@ export function PortalLayout({ children }: { children: ReactNode }) {
       <main className="flex-1 max-w-2xl w-full mx-auto px-4 py-4 pb-28">
         {children}
         <footer className="pt-8 text-center text-xs text-muted-foreground">
-          <NavLink to="/" className="inline-flex items-center gap-1.5"><img src="/logo-mark.svg" alt="" className="h-4 w-4" />Powered by Zenith</NavLink>
+          <NavLink to="/" className="inline-flex items-center gap-1.5"><SteppedSummit className="h-4 w-4" />Powered by Zenith</NavLink>
         </footer>
       </main>
 

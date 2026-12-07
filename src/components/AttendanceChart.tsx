@@ -56,10 +56,10 @@ export function AttendanceChart() {
       ) : (
         <ResponsiveContainer width="100%" height={220}>
           <BarChart data={data} barGap={4}>
-            <CartesianGrid strokeDasharray="3 3" stroke="hsl(220, 13%, 91%)" vertical={false} />
-            <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: 'hsl(220, 10%, 46%)', fontSize: 12 }} />
-            <YAxis axisLine={false} tickLine={false} tick={{ fill: 'hsl(220, 10%, 46%)', fontSize: 12 }} />
-            <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid hsl(220, 13%, 91%)', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontSize: '12px' }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+            <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
+            <YAxis axisLine={false} tickLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
+            <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid hsl(var(--border))', background: 'hsl(var(--tooltip))', color: '#fff', boxShadow: '0 4px 12px rgba(0,0,0,0.18)', fontSize: '12px' }} labelStyle={{ color: '#fff' }} itemStyle={{ color: 'hsl(205 88% 70%)' }} />
             <Bar dataKey="present" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} name="Present" />
             <Bar dataKey="absent" fill="hsl(0, 72%, 51%)" radius={[6, 6, 0, 0]} opacity={0.6} name="Absent" />
           </BarChart>

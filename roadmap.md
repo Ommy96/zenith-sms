@@ -1,4 +1,9 @@
 # Stage 2 roadmap
+## Ocean Breeze palette
+- [x] Colour settings, logo files, icons, social image, landing, charts, chips, PDFs (deployed) and email header switched to navy / sky blue / mint
+- [x] Checked landing, login and parent login in the browser; hex search shows no old brand colours left in app code
+- [ ] Publish so the new social image, icons and email logo go live (owner's action)
+- [ ] Signed-in checks: sidebar, dashboard, downloaded receipt/invoice/statement, sent email, home-screen icon, WhatsApp preview (blocked: external unmanaged sign-in / needs publish)
 ## Delete buttons and landing rule
 - [x] Delete for guardians (new permission, School Admin + Super Admin), students (blocked when fee records exist — owner confirmed) and staff, through permission-checked database functions
 - [x] Landing rule (setup only under 50% with no session in 7 days) and dismissible dashboard setup banner; top-bar badge unchanged

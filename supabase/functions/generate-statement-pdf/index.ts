@@ -11,7 +11,7 @@ const corsHeaders = {
 
 // Zenith statement palette. Keep all PDF colors centralized here.
 const COLORS = {
-  brand: rgb(0.486, 0.227, 0.929), brandSoft: rgb(0.929, 0.914, 0.996), cyanSoft: rgb(0.812, 0.980, 0.996), warnSoft: rgb(0.996, 0.976, 0.765), warnText: rgb(0.522, 0.302, 0.055),
+  brand: rgb(0.043, 0.239, 0.569), brandSoft: rgb(0.910, 0.965, 1.000), tintSoft: rgb(0.910, 0.965, 1.000), warnSoft: rgb(0.996, 0.976, 0.765), warnText: rgb(0.522, 0.302, 0.055),
   ink: rgb(0.102, 0.122, 0.157),
   secondary: rgb(0.290, 0.310, 0.345),
   muted: rgb(0.420, 0.400, 0.350),
@@ -169,10 +169,10 @@ Deno.serve(async (req: Request) => {
     }
     if (!logoDrawn) {
       const radius = 31;
-      page.drawCircle({ x: PAGE.width / 2, y: y - radius, size: radius, color: COLORS.brandSoft });
+      page.drawCircle({ x: PAGE.width / 2, y: y - radius, size: radius, color: COLORS.brand });
       const mark = initials(tenantRecord?.name || 'School');
       const markSize = 20;
-      drawText(mark, (PAGE.width - bold.widthOfTextAtSize(mark, markSize)) / 2, y - radius - 7, { size: markSize, font: bold, color: COLORS.brand });
+      drawText(mark, (PAGE.width - bold.widthOfTextAtSize(mark, markSize)) / 2, y - radius - 7, { size: markSize, font: bold, color: COLORS.white });
       y -= (radius * 2) + 12;
     }
 
@@ -191,7 +191,7 @@ Deno.serve(async (req: Request) => {
     y -= 38;
 
     const cardHeight = 86;
-    roundedRect(PAGE.margin, y - cardHeight, contentWidth, cardHeight, 8, COLORS.cyanSoft);
+    roundedRect(PAGE.margin, y - cardHeight, contentWidth, cardHeight, 8, COLORS.tintSoft);
     const fullName = [student.first_name, student.middle_name, student.last_name].filter(Boolean).join(' ');
     drawText(`Student: ${fullName}`, PAGE.margin + 16, y - 25, { size: 12, font: bold, maxWidth: 285 });
     drawText(`Admission #: ${student.admission_number || '—'}`, PAGE.margin + 16, y - 45, { size: 10.5, color: COLORS.muted });
