@@ -25,6 +25,9 @@
     --card-foreground: var(--text-primary);
     --popover: var(--surface-elevated);
     --popover-foreground: var(--text-primary);
+    /* Fields/dialogs and row hover: same as before in dark */
+    --field: var(--background);
+    --row-hover: var(--surface-elevated) / 0.5;
 
     /* === Zenith brand accent === */
     --accent: 205 88% 59%;
@@ -108,8 +111,8 @@
      migrated to the shared data-theme preference. */
   .dark,
   [data-theme="light"] {
-    --background: 203 100% 95%;
-    --surface: 0 0% 100%;
+    --background: 212 71.4% 95.9%; /* #EDF4FC page */
+    --surface: 210 100% 98%; /* #F5FAFF card */
     --surface-elevated: 204 100% 97%;
     --surface-hover: 204 90% 93%;
     --surface-sunken: 204 80% 92%;
@@ -122,7 +125,7 @@
     --foreground: var(--text-primary);
     --card: var(--surface);
     --card-foreground: var(--text-primary);
-    --popover: var(--surface);
+    --popover: 0 0% 100%; /* floats above cards */
     --popover-foreground: var(--text-primary);
     --accent: 205 88% 59%;
     --accent-hover: 205 80% 50%;
@@ -134,7 +137,7 @@
     --primary-hover: 218 87% 24%;
     --secondary: var(--surface-elevated);
     --secondary-foreground: var(--text-primary);
-    --muted: var(--surface-elevated);
+    --muted: 208.8 55.6% 91.2%; /* #DCE9F5 */
     --muted-foreground: var(--text-secondary);
     --success: 161 94% 30%;
     --success-soft: 161 94% 30% / 0.10;
@@ -151,7 +154,7 @@
     --info: 205 85% 42%;
     --info-soft: 205 85% 42% / 0.10;
     --info-foreground: 211 80% 28%;
-    --border: 207 50% 87%;
+    --border: 207.4 57.4% 88%; /* #CFE2F2 */
     --border-strong: 208 38% 78%;
     --border-focus: 218 86% 31% / 0.4;
     --input: 208 38% 78%;
@@ -161,7 +164,7 @@
     --shadow-md: 0 10px 28px rgb(26 31 40 / 0.10);
     --shadow-lg: 0 16px 36px rgb(26 31 40 / 0.12);
     --shadow-popover: 0 12px 24px -8px rgb(26 31 40 / 0.16), 0 0 0 1px rgb(26 31 40 / 0.04);
-    --sidebar-background: var(--surface);
+    --sidebar-background: 203.5 100% 95.5%; /* #E8F6FF lightest */
     --sidebar-foreground: var(--text-secondary);
     --sidebar-primary: var(--primary);
     --sidebar-primary-foreground: var(--primary-foreground);
@@ -176,6 +179,8 @@
     --chart-5: 213 30% 50%;
     --chart-6: 204 80% 78%;
     --tooltip: 218 81% 11%;
+    --field: 0 0% 100%;
+    --row-hover: 0 0% 100%;
     color-scheme: light;
   }
 }
@@ -244,9 +249,19 @@
   }
 }
 
+/* Light theme surface hierarchy: dialogs, inputs and dropdown triggers stay
+   pure white above tinted cards; hovered table rows lift to white. Dark keeps
+   its previous colours through the tokens. */
+:is(input, textarea, button[role="combobox"], [role="dialog"], [role="alertdialog"]).bg-background {
+  background-color: hsl(var(--field));
+}
+tr.hover\:bg-muted\/50:hover { background-color: hsl(var(--row-hover)); }
+
 /* Scoped public experience — authenticated product pages retain the base tokens above. */
 .zenith-public {
   --background: 218 81% 11%;
+  --field: var(--background);
+  --row-hover: var(--surface-elevated) / 0.5;
   --surface: 218 64% 15%;
   --surface-elevated: 217 52% 19%;
   --surface-sunken: 219 85% 8%;
@@ -291,6 +306,8 @@
 
 .zenith-public[data-theme="light"] {
   --background: 203 100% 95%;
+  --field: 0 0% 100%;
+  --row-hover: 0 0% 100%;
   --surface: 0 0% 100%;
   --surface-elevated: 204 100% 97%;
   --surface-sunken: 204 80% 92%;
@@ -362,6 +379,7 @@
   --primary-foreground: 218 81% 11%; --accent-foreground: 218 81% 11%; --border: 217 48% 21%; --input: var(--border);
   --secondary: 217 52% 19%; --secondary-foreground: var(--foreground); --muted: var(--secondary);
   --brand-step: 205 88% 59%;
+  --field: var(--background); --row-hover: var(--surface-elevated) / 0.5;
 }
 .zenith-summit path { fill: hsl(var(--brand-step)); }
 .zenith-summit .flag { fill: hsl(var(--brand-flag)); }
