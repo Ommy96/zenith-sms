@@ -1,20 +1,23 @@
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronDown, Eye, MoreHorizontal, Pencil, Plus, Search, Upload, Users } from "lucide-react";
+import { ChevronDown, Eye, MoreHorizontal, Pencil, Plus, Search, Trash2, Upload, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/contexts/TenantContext";
 import { EmptyState } from "@/components/EmptyState";
 import { Money } from "@/components/Money";
 import { StudentAvatar, StudentStatusChip } from "@/components/sis/StudentStatusChip";
 import { STATUS_FILTERS, ageFrom } from "@/lib/sis/people";
+import { DeleteConfirmDialog } from "@/components/DeleteConfirmDialog";
+import { deleteErrorMessage, deleteStudent } from "@/lib/sis/deletion";
 
 function MultiFilter({ label, options, value, onChange }: { label: string; options: { id: string; name: string }[]; value: string[]; onChange: (v: string[]) => void }) {
   return (
@@ -37,6 +40,21 @@ export default function Students() {
   const [classIds, setClassIds] = useState<string[]>([]);
   const [status, setStatus] = useState("active");
   const [q, setQ] = useState("");
+  const [del, setDel] = useState<any>(null);
+  const [deleting, setDeleting] = useState(false);
+  const qc = useQueryClient();
+  const confirmDelete = async () => {
+    if (!del) return;
+    setDeleting(true);
+    try {
+      await deleteStudent(del.id);
+      toast.success("Student deleted");
+      setDel(null);
+      qc.invalidateQueries({ queryKey: [tid, "students"] });
+      qc.invalidateQueries({ queryKey: [tid, "guardians"] });
+    } catch (e: any) { toast.error(deleteErrorMessage(e, "students")); }
+    finally { setDeleting(false); }
+  };
 
   const lookups = useQuery({
     queryKey: [tid, "students", "lookups"], enabled: !!tid,
@@ -117,6 +135,7 @@ export default function Students() {
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => navigate(`/academics/students/${s.id}`)}><Eye className="h-4 w-4 mr-2" />View</DropdownMenuItem>
                         {can("students.edit") && <DropdownMenuItem onClick={() => navigate(`/students/${s.id}/edit`)}><Pencil className="h-4 w-4 mr-2" />Edit</DropdownMenuItem>}
+                        {can("students.delete") && <><DropdownMenuSeparator /><DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => setDel(s)}><Trash2 className="h-4 w-4 mr-2" />Delete</DropdownMenuItem></>}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
@@ -126,6 +145,9 @@ export default function Students() {
           </Table>
         )}
       </Card>
+      <DeleteConfirmDialog open={!!del} onOpenChange={(o) => !o && setDel(null)} title="Delete student" busy={deleting} onConfirm={confirmDelete}
+        message={`Delete ${del?.first_name ?? ""} ${del?.last_name ?? ""}? This removes their attendance, results and other school records and unlinks them from ${del?.student_guardians?.length ?? 0} ${(del?.student_guardians?.length ?? 0) === 1 ? "guardian" : "guardians"}, but will not delete the guardians' records. This cannot be undone.`}
+        warnings={["A student with invoices or payments cannot be deleted — mark them as inactive instead."]} />
     </div>
   );
 }

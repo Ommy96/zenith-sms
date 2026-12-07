@@ -44,7 +44,8 @@ export default function Provisioning() {
   }, [user]);
 
   useEffect(() => {
-    if (tenant) navigate("/setup", { replace: true });
+    // An existing school: let the landing rule choose between setup and the dashboard.
+    if (tenant) navigate("/", { replace: true });
   }, [tenant, navigate]);
 
   useEffect(() => {

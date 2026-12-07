@@ -9,6 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { formatDistanceToNow } from "date-fns";
 import { openingBalanceOutstanding } from "@/lib/finance/openingBalances";
 import { ProgressiveHint } from "@/components/ProgressiveHint";
+import { SetupResumeBanner } from "@/components/SetupResumeBanner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { breakdownText, fetchProgrammeBreakdown, PROGRAMME_LABELS, type ProgrammeCount } from "@/lib/programmes";
 
@@ -242,6 +243,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6 max-w-7xl">
+      <SetupResumeBanner />
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-end justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Welcome back, {firstName}</h1>

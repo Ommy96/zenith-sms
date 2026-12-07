@@ -7494,6 +7494,9 @@ export type Database = {
       }
       current_academic_year: { Args: { p_tenant_id: string }; Returns: string }
       current_term: { Args: { p_tenant_id: string }; Returns: string }
+      delete_guardian: { Args: { p_guardian_id: string }; Returns: Json }
+      delete_staff: { Args: { p_staff_id: string }; Returns: Json }
+      delete_student: { Args: { p_student_id: string }; Returns: Json }
       enroll_student: {
         Args: { p_class_id: string; p_student_id: string; p_year_id: string }
         Returns: string

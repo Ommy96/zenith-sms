@@ -7,7 +7,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { TenantProvider, useTenant } from "@/contexts/TenantContext";
 import { DashboardLayout } from "./components/DashboardLayout";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { ConsentBanner } from "@/components/ConsentBanner";
 import Login from "./pages/auth/Login";
 import Signup from "./pages/auth/Signup";
@@ -15,6 +15,8 @@ import ForgotPassword from "./pages/auth/ForgotPassword";
 import VerifyEmail from "./pages/auth/VerifyEmail";
 import ResetPassword from "./pages/ResetPassword";
 import Provisioning from "./pages/setup/Provisioning";
+import { useSetupProgress } from "@/hooks/useSetupProgress";
+import { landingPath, markSession, readLastSession } from "@/lib/landing";
 import NotFound from "./pages/NotFound";
 import { Loader2 } from "lucide-react";
 import { PortalProvider } from "@/contexts/PortalContext";
@@ -165,6 +167,8 @@ function TenantErrorScreen({ error }: { error: string }) {
 function RequireAuth({ children, requireTenant = true }: { children: React.ReactNode; requireTenant?: boolean }) {
   const { user, loading: authLoading } = useAuth();
   const { tenant, loading: tenantLoading, error: tenantError } = useTenant();
+  const signedInId = user?.id;
+  useEffect(() => { if (signedInId && tenant) markSession(signedInId); }, [signedInId, tenant]);
 
   if (authLoading) return <FullPageSpinner />;
   if (!user) return <Navigate to="/auth/login" replace />;
@@ -204,7 +208,19 @@ function RootRoute() {
   if (!user) return <Landing />;
   if (tenantLoading) return <FullPageSpinner />;
   if (!tenant) return <Navigate to="/setup/provisioning" replace />;
-  return <Navigate to="/app" replace />;
+  return <LandingRedirect userId={user.id} />;
+}
+
+/** New schools (under 50% set up, no session in the last 7 days) start in the wizard; everyone else on the dashboard. */
+function LandingRedirect({ userId }: { userId: string }) {
+  const progress = useSetupProgress();
+  // Read once, before any protected page records this session.
+  const [lastSessionAt] = useState(() => readLastSession(userId));
+  if (progress.isLoading) return <FullPageSpinner />;
+  const target = progress.isError
+    ? "/app"
+    : landingPath({ percent: progress.data?.completion_percentage ?? 0, lastSessionAt });
+  return <Navigate to={target} replace />;
 }
 
 function AppRoutes() {

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSetupProgress } from "@/hooks/useSetupProgress";
@@ -7,7 +7,9 @@ import { useSetupProgress } from "@/hooks/useSetupProgress";
 export function SetupBanner() {
   const { data, isLoading } = useSetupProgress();
   const percent = data?.completion_percentage ?? 0;
-  if (isLoading || !data || percent >= 40) return null;
+  // The dashboard has its own dismissible setup banner.
+  const onDashboard = useLocation().pathname === "/app";
+  if (onDashboard || isLoading || !data || percent >= 40) return null;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3">

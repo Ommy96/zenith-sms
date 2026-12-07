@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Link, useNavigate } from "react-router-dom";
-import { Plus, Search, UserRound } from "lucide-react";
+import { Plus, Search, Trash2, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +14,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/contexts/TenantContext";
 import { EmptyState } from "@/components/EmptyState";
 import { GuardianFormDialog } from "@/components/sis/GuardianFormDialog";
+import { DeleteConfirmDialog } from "@/components/DeleteConfirmDialog";
+import { deleteErrorMessage, deleteGuardian, fetchGuardianDeleteImpact, guardianDeleteMessage, orphanWarnings } from "@/lib/sis/deletion";
 
 export function portalStatus(g: any) {
   if (g.portal_user_id) return { label: "Active", className: "bg-success/15 text-success border-success/30" };
@@ -38,6 +41,25 @@ export default function Guardians() {
   const [portal, setPortal] = useState("all");
   const [q, setQ] = useState("");
   const [edit, setEdit] = useState<any>(undefined);
+  const [del, setDel] = useState<any>(null);
+  const [deleting, setDeleting] = useState(false);
+  const qc = useQueryClient();
+  const impact = useQuery({
+    queryKey: [tid, "guardians", "delete-impact", del?.id], enabled: !!tid && !!del?.id, staleTime: 0, gcTime: 0,
+    queryFn: () => fetchGuardianDeleteImpact(tid!, del.id),
+  });
+  const confirmDelete = async () => {
+    if (!del) return;
+    setDeleting(true);
+    try {
+      await deleteGuardian(del.id);
+      toast.success("Guardian deleted");
+      setDel(null);
+      qc.invalidateQueries({ queryKey: [tid, "guardians"] });
+      qc.invalidateQueries({ queryKey: [tid, "students"] });
+    } catch (e: any) { toast.error(deleteErrorMessage(e, "guardians")); }
+    finally { setDeleting(false); }
+  };
   const list = useQuery({
     queryKey: [tid, "guardians", "list"], enabled: !!tid,
     queryFn: async () => {
@@ -78,13 +100,17 @@ export default function Guardians() {
                 <TableCell>{g.email || "—"}</TableCell>
                 <TableCell><div className="flex gap-1 flex-wrap">{(g.student_guardians ?? []).filter((l: any) => l.students).map((l: any) => <button key={l.students.id} onClick={() => navigate(`/academics/students/${l.students.id}`)} className="text-xs rounded-full border px-2 py-0.5 hover:border-primary">{l.students.first_name} {l.students.last_name}</button>)}</div></TableCell>
                 <TableCell><Badge variant="outline" className={`text-[10px] ${p.className}`}>{p.label}</Badge></TableCell>
-                <TableCell className="whitespace-nowrap"><Button size="sm" variant="ghost" onClick={() => navigate(`/academics/guardians/${g.id}`)}>View</Button>{can("students.edit") && <Button size="sm" variant="ghost" onClick={() => setEdit(g)}>Edit</Button>}</TableCell>
+                <TableCell className="whitespace-nowrap"><Button size="sm" variant="ghost" onClick={() => navigate(`/academics/guardians/${g.id}`)}>View</Button>{can("students.edit") && <Button size="sm" variant="ghost" onClick={() => setEdit(g)}>Edit</Button>}{can("guardians.delete") && <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive hover:text-destructive" aria-label={`Delete ${g.full_name}`} onClick={() => setDel(g)}><Trash2 className="h-4 w-4" /></Button>}</TableCell>
               </TableRow>); })}</TableBody>
           </Table>
         )}
       </Card>
       <GuardianFormDialog open={edit !== undefined} onOpenChange={(o) => !o && setEdit(undefined)} guardian={edit ?? undefined}
         onSaved={(id) => { if (!edit) navigate(`/academics/guardians/${id}`); else void list.refetch(); }} />
+      <DeleteConfirmDialog open={!!del} onOpenChange={(o) => !o && setDel(null)} title="Delete guardian"
+        loading={impact.isLoading} busy={deleting} onConfirm={confirmDelete}
+        message={impact.isError ? `Delete ${del?.full_name}? Their linked children could not be checked, but the children's records will not be deleted.` : guardianDeleteMessage(del?.full_name ?? "", impact.data?.childCount ?? 0)}
+        warnings={orphanWarnings(impact.data?.orphaned ?? [])} />
     </div>
   );
 }

@@ -28,6 +28,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTenant } from "@/contexts/TenantContext";
 import { toast } from "@/hooks/use-toast";
+import { deleteErrorMessage, deleteStaff } from "@/lib/sis/deletion";
 import { PHONE_ERROR, normalizeKenyaPhone } from "@/lib/sis/people";
 import { useNavigate } from "react-router-dom";
 
@@ -63,6 +64,7 @@ export default function Staff() {
   const schoolId = tenant?.id;
   const navigate = useNavigate();
   const canManage = can("staff.manage");
+  const canDelete = can("staff.delete");
 
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [loading, setLoading] = useState(true);
@@ -209,9 +211,12 @@ export default function Staff() {
   const handleDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
-    const { error } = await supabase.from("staff").delete().eq("id", deleteTarget.id);
-    if (error) toast({ title: "Error deleting staff", description: error.message, variant: "destructive" });
-    else toast({ title: "Staff member deleted" });
+    try {
+      await deleteStaff(deleteTarget.id);
+      toast({ title: "Staff member deleted" });
+    } catch (e: any) {
+      toast({ title: "Could not delete staff member", description: deleteErrorMessage(e, "staff"), variant: "destructive" });
+    }
     setDeleting(false);
     setDeleteTarget(null);
     fetchStaff();
@@ -319,8 +324,8 @@ export default function Staff() {
                         <DropdownMenuItem className="text-sm gap-2" onClick={() => navigate(`/academics/staff/${s.id}`)}><Eye className="h-3.5 w-3.5" /> View Profile</DropdownMenuItem>
                         {canManage && <DropdownMenuItem className="text-sm gap-2" onClick={() => openEdit(s)}><Edit className="h-3.5 w-3.5" /> Edit</DropdownMenuItem>}
                         {canManage && !s.user_id && <DropdownMenuItem className="text-sm gap-2" disabled={inviting === s.id} onClick={() => invite(s)}><Send className="h-3.5 w-3.5" /> Invite to Zenith</DropdownMenuItem>}
-                        {canManage && <DropdownMenuSeparator />}
-                        {canManage && <DropdownMenuItem className="text-sm gap-2 text-destructive" onClick={() => setDeleteTarget(s)}><Trash2 className="h-3.5 w-3.5" /> Delete</DropdownMenuItem>}
+                        {canDelete && <DropdownMenuSeparator />}
+                        {canDelete && <DropdownMenuItem className="text-sm gap-2 text-destructive" onClick={() => setDeleteTarget(s)}><Trash2 className="h-3.5 w-3.5" /> Delete</DropdownMenuItem>}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
@@ -429,7 +434,7 @@ export default function Staff() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Staff Member</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete {deleteTarget?.first_name} {deleteTarget?.last_name}? This action cannot be undone.
+              Delete {deleteTarget?.first_name} {deleteTarget?.last_name}? This removes their staff record and takes them off any classes and subjects they teach{deleteTarget?.user_id ? ", and ends their access to this school (their sign-in account is not deleted)" : ""}. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
