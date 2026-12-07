@@ -43,7 +43,6 @@ export const STUDENT_GOV_ID_FIELDS_BY_COUNTRY: Record<string, GovIdField[]> = {
     { key: "kpsea_index_number", label: "KPSEA Index No.", exam: "kpsea" },
     { key: "kjsea_index_number", label: "KJSEA Index No.", exam: "kjsea" },
     { key: "kcse_index_number", label: "KCSE Index No.", exam: "kcse" },
-    { key: "huduma_number", label: "Huduma Number" },
     { key: "national_id_number", label: "National ID (adult learners)" },
   ],
   UG: [
