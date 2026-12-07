@@ -1,4 +1,10 @@
 # Stage 2 roadmap
+## Delete buttons and landing rule
+- [x] Delete for guardians (new permission, School Admin + Super Admin), students (blocked when fee records exist — owner confirmed) and staff, through permission-checked database functions
+- [x] Landing rule (setup only under 50% with no session in 7 days) and dismissible dashboard setup banner; top-bar badge unchanged
+- [x] Rollback-only database trial: teacher refused, admin delete leaves no orphan links, child kept (nothing saved)
+- [ ] Signed-in walkthrough steps 1–9, including deleting Edwin Sifuna and Jennifer Awino (blocked: external unmanaged sign-in; owner to click through)
+- [ ] Top-bar badge's "Open Setup Wizard" button opens the older /onboarding screen, not /setup (left unchanged as instructed — owner to decide)
 ## Kenya 2026 compliance corrections
 - [x] NEMIS → KEMIS in the database (student UPI, school code), background functions and every screen; old page address redirects
 - [x] KCPE removed (column was empty); KPSEA and KJSEA index numbers added; KCSE kept and noted as 8-4-4 only; KJSEA shows for Grade 9 only (owner confirmed)
