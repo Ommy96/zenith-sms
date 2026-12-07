@@ -33,6 +33,10 @@
   <meta name="apple-mobile-web-app-title" content="Zenith">
 </head>
   <body>
+    <script>
+      // Light is the default; the legacy "dark" class is what switches the light palette on (see src/index.css).
+      try { if (localStorage.getItem("zenith.theme") !== "dark") document.documentElement.classList.add("dark"); } catch (e) { document.documentElement.classList.add("dark"); }
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -9,8 +9,8 @@ const THEME_KEY = "zenith.public-theme";
 
 export function usePublicTheme() {
   const [theme, setTheme] = useState<"dark" | "light">(() => {
-    if (typeof window === "undefined") return "dark";
-    return window.localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+    if (typeof window === "undefined") return "light";
+    return window.localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
   });
 
   useEffect(() => {
