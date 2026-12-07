@@ -1,5 +1,5 @@
 // Thin alias for knec-results-import with body_code locked to "uneb".
-// The underlying importer already supports KCSE/KCPE/UNEB/NECTA/REB
+// The underlying importer already supports KCSE/KPSEA/KJSEA/UNEB/NECTA/REB
 // via a body_code param; this wrapper exists so the contract reads
 // cleanly from the UI and from external callers.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";

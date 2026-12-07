@@ -2,9 +2,9 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
-// Stores/retrieves a tenant's NEMIS portal login.
+// Stores/retrieves a tenant's KEMIS portal login.
 // Password is stored base64-encoded (DB at-rest encryption + RLS isolation guard it from clients;
-// nemis_credentials table has RLS enabled with NO policies for non-service roles).
+// kemis_credentials table has RLS enabled with NO policies for non-service roles).
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
 
     const action = body.action ?? "get";
     if (action === "get") {
-      const { data } = await svc.from("nemis_credentials").select("username, last_synced_at, updated_at").eq("tenant_id", tenant_id).maybeSingle();
+      const { data } = await svc.from("kemis_credentials").select("username, last_synced_at, updated_at").eq("tenant_id", tenant_id).maybeSingle();
       return j({ username: data?.username ?? null, last_synced_at: data?.last_synced_at ?? null, updated_at: data?.updated_at ?? null });
     }
     if (action === "save") {
@@ -40,14 +40,14 @@ Deno.serve(async (req) => {
       const password = String(body.password ?? "");
       if (!username || !password) return j({ error: "username and password required" }, 400);
       const cipher = btoa(unescape(encodeURIComponent(password)));
-      const { error } = await svc.from("nemis_credentials").upsert({
+      const { error } = await svc.from("kemis_credentials").upsert({
         tenant_id, username, password_ciphertext: cipher, updated_by: user.id,
       });
       if (error) throw error;
       return j({ ok: true });
     }
     if (action === "delete") {
-      await svc.from("nemis_credentials").delete().eq("tenant_id", tenant_id);
+      await svc.from("kemis_credentials").delete().eq("tenant_id", tenant_id);
       return j({ ok: true });
     }
     return j({ error: "Unknown action" }, 400);

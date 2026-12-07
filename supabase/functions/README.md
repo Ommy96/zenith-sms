@@ -32,9 +32,9 @@ Buckets:
 | `compliance-export`            | User    | `requireAuth` + `compliance.read`    | Exports compliance dataset                                     | 🔴 must verify |
 | `sar-export`                   | User    | `requireAuth` + `dpo.read`           | Subject-access dossier (full PII)                              | 🔴 must verify |
 | `accounting-export`            | User    | `requireAuth` + `finance.read`       | GL export                                                      | 🔴 must verify |
-| `nemis-credentials`            | User    | `requireAuth` + `integrations.manage`| Reads/writes encrypted gov-portal creds                        | 🔴 must verify |
-| `nemis-import`                 | User    | `requireAuth` + `integrations.manage`| Pulls roster from NEMIS                                        | 🔴 must verify |
-| `knec-results-import`          | User    | `requireAuth` + `exams.manage`       | Imports KCSE/KCPE results                                      | 🔴 must verify |
+| `kemis-credentials`            | User    | `requireAuth` + `integrations.manage`| Reads/writes encrypted gov-portal creds                        | 🔴 must verify |
+| `kemis-import`                 | User    | `requireAuth` + `integrations.manage`| Updates learner UPIs from a KEMIS CSV                                        | 🔴 must verify |
+| `knec-results-import`          | User    | `requireAuth` + `exams.manage`       | Imports KCSE/KPSEA/KJSEA results                                      | 🔴 must verify |
 | `generate-report-cards`        | User    | `requireAuth` + `exams.manage`       | Batch report-card PDFs                                         | 🔴 must verify |
 | `generate-statement-pdf`       | User    | `requireAuth` + `finance.read`       | Fee statements with PII                                        | 🔴 must verify |
 | `process-fee-reminders`        | Service | `INTERNAL_FUNCTION_SECRET`           | Cron — sends reminders                                         | 🔴 must verify |

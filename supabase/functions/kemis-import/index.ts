@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
 // POST { tenant_id, csv, commit?: boolean }
-// Parses a NEMIS progression CSV and updates students.nemis_upi (and birth_certificate_number if present).
+// Parses a KEMIS progression CSV and updates students.kemis_upi (and birth_certificate_number if present).
 // Returns a preview diff unless commit=true.
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
     }
 
     const { data: students } = await svc.from("students")
-      .select("id, admission_number, birth_certificate_number, nemis_upi, first_name, last_name")
+      .select("id, admission_number, birth_certificate_number, kemis_upi, first_name, last_name")
       .eq("tenant_id", tenant_id);
     const byAdm = new Map<string, any>();
     const byBcn = new Map<string, any>();
@@ -103,16 +103,16 @@ Deno.serve(async (req) => {
         unmatched.push({ csv_name: csvName, csv_adm: colAdm >= 0 ? r[colAdm] : "", csv_bcn: colBcn >= 0 ? r[colBcn] : "", new_upi: upi });
         continue;
       }
-      if ((s.nemis_upi ?? "") === upi) {
+      if ((s.kemis_upi ?? "") === upi) {
         unchanged.push({ student_id: s.id, name: `${s.first_name} ${s.last_name}`, upi });
       } else {
-        matched.push({ student_id: s.id, name: `${s.first_name} ${s.last_name}`, old_upi: s.nemis_upi ?? null, new_upi: upi });
+        matched.push({ student_id: s.id, name: `${s.first_name} ${s.last_name}`, old_upi: s.kemis_upi ?? null, new_upi: upi });
       }
     }
 
     if (commit && matched.length) {
       for (const m of matched) {
-        await svc.from("students").update({ nemis_upi: m.new_upi, updated_at: new Date().toISOString() }).eq("id", m.student_id);
+        await svc.from("students").update({ kemis_upi: m.new_upi, updated_at: new Date().toISOString() }).eq("id", m.student_id);
       }
     }
 

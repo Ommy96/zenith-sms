@@ -6,7 +6,7 @@ const corsHeaders = {
 };
 
 /**
- * Generic exam-body results importer (KCSE/KCPE/UNEB/NECTA/REB).
+ * Generic exam-body results importer (KCSE/KPSEA/KJSEA/UNEB/NECTA/REB).
  * Accepts CSV with columns: index_number, candidate_name, subject_code, grade, points
  * Matches candidates by index_number → students.knec_index_number (or related country field).
  */

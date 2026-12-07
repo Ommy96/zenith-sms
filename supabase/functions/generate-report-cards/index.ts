@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
 
   // Get students in this class
   const { data: students } = await supabase
-    .from("students").select("id, first_name, last_name, admission_number, photo_url, nemis_upi")
+    .from("students").select("id, first_name, last_name, admission_number, photo_url, kemis_upi")
     .eq("tenant_id", tenantId).eq("current_class_id", classId).eq("status", "active");
 
   const total = students?.length || 0;
@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
           draw("REPORT CARD", 40, y, { size: 14, bold: true }); y -= 18;
           draw(`Student: ${s.last_name}, ${s.first_name}`, 40, y); draw(`Adm No: ${s.admission_number || "-"}`, 350, y); y -= 14;
           draw(`Class: ${klass?.name || "-"}`, 40, y); draw(`Term: ${term?.name || "-"}`, 350, y); y -= 14;
-          if (s.nemis_upi) { draw(`NEMIS UPI: ${s.nemis_upi}`, 40, y); y -= 14; }
+          if (s.kemis_upi) { draw(`KEMIS UPI: ${s.kemis_upi}`, 40, y); y -= 14; }
           y -= 8;
 
           // Subject table

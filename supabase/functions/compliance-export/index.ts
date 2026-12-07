@@ -7,7 +7,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
  * POST { type, params } -> { csv, filename, row_count }
  *
  * Supported types (Kenya-focused, Phase H1):
- *  - nemis_learners        : Per-student NEMIS upload CSV
+ *  - kemis_learners        : Per-student KEMIS upload CSV
  *  - tsc_returns           : Annual TSC teacher returns CSV
  *  - tsc_subject_mismatch  : Teachers teaching subjects they aren't TSC-registered for
  *  - p10_paye              : Monthly PAYE return (iTax-style)
@@ -17,12 +17,12 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
  *  - ahl_return            : Affordable Housing Levy monthly return
  *  - helb_return           : HELB deduction return (if configured)
  *  - itax_csv              : iTax-ready PAYE CSV
- *  - nemis_enrolment       : NEMIS Enrolment by class & gender summary
- *  - nemis_sne             : Special needs enrolment
- *  - nemis_repeaters       : Repeat learners
- *  - nemis_dropouts        : Dropouts (exit_reason)
- *  - nemis_transfers       : Transfers in/out
- *  - nemis_capitation      : Capitation tracking (enrolled headcount per grade)
+ *  - kemis_enrolment       : KEMIS Enrolment by class & gender summary
+ *  - kemis_sne             : Special needs enrolment
+ *  - kemis_repeaters       : Repeat learners
+ *  - kemis_dropouts        : Dropouts (exit_reason)
+ *  - kemis_transfers       : Transfers in/out
+ *  - kemis_capitation      : Capitation tracking (enrolled headcount per grade)
  */
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -90,26 +90,26 @@ Deno.serve(async (req) => {
     let result: { rows: any[][]; filename: string; row_count: number };
 
     switch (type) {
-      case "nemis_learners":
-        result = await nemisLearners(svc, tenantId, params);
+      case "kemis_learners":
+        result = await kemisLearners(svc, tenantId, params);
         break;
-      case "nemis_enrolment":
-        result = await nemisEnrolment(svc, tenantId, params);
+      case "kemis_enrolment":
+        result = await kemisEnrolment(svc, tenantId, params);
         break;
-      case "nemis_sne":
-        result = await nemisSne(svc, tenantId, params);
+      case "kemis_sne":
+        result = await kemisSne(svc, tenantId, params);
         break;
-      case "nemis_repeaters":
-        result = await nemisRepeaters(svc, tenantId, params);
+      case "kemis_repeaters":
+        result = await kemisRepeaters(svc, tenantId, params);
         break;
-      case "nemis_dropouts":
-        result = await nemisDropouts(svc, tenantId, params);
+      case "kemis_dropouts":
+        result = await kemisDropouts(svc, tenantId, params);
         break;
-      case "nemis_transfers":
-        result = await nemisTransfers(svc, tenantId, params);
+      case "kemis_transfers":
+        result = await kemisTransfers(svc, tenantId, params);
         break;
-      case "nemis_capitation":
-        result = await nemisCapitation(svc, tenantId, params);
+      case "kemis_capitation":
+        result = await kemisCapitation(svc, tenantId, params);
         break;
       case "tsc_returns":
         result = await tscReturns(svc, tenantId, params);
@@ -216,14 +216,14 @@ function json(data: unknown, status = 200) {
   });
 }
 
-// ---------- NEMIS ----------
+// ---------- KEMIS ----------
 
-async function nemisLearners(svc: any, tenantId: string, p: any) {
+async function kemisLearners(svc: any, tenantId: string, p: any) {
   const { data: students } = await svc
     .from("students")
     .select(`
       first_name, middle_name, last_name, gender, date_of_birth,
-      nemis_upi, birth_certificate_number, birth_certificate_serial,
+      kemis_upi, birth_certificate_number, birth_certificate_serial,
       admission_number, admission_date, nationality,
       sne_category, is_repeater, address,
       classes:current_class_id ( name, grade_level:grade_level_id ( code, name ) )
@@ -242,7 +242,7 @@ async function nemisLearners(svc: any, tenantId: string, p: any) {
   const rows: any[][] = [header];
   for (const s of students ?? []) {
     rows.push([
-      s.nemis_upi ?? "",
+      s.kemis_upi ?? "",
       s.birth_certificate_number ?? "",
       s.birth_certificate_serial ?? "",
       s.first_name ?? "",
@@ -260,10 +260,10 @@ async function nemisLearners(svc: any, tenantId: string, p: any) {
       s.address ?? "",
     ]);
   }
-  return { rows, row_count: rows.length - 1, filename: `nemis_learners_${todayStamp()}.csv` };
+  return { rows, row_count: rows.length - 1, filename: `kemis_learners_${todayStamp()}.csv` };
 }
 
-async function nemisEnrolment(svc: any, tenantId: string, _p: any) {
+async function kemisEnrolment(svc: any, tenantId: string, _p: any) {
   const { data } = await svc
     .from("students")
     .select("gender, current_class_id, classes:current_class_id(name, grade_level:grade_level_id(code,name,sort_order))")
@@ -284,10 +284,10 @@ async function nemisEnrolment(svc: any, tenantId: string, _p: any) {
   Array.from(buckets.values()).sort((a, b) => a.sort - b.sort).forEach((b) => {
     rows.push([b.code, b.name, b.m, b.f, b.o, b.m + b.f + b.o]);
   });
-  return { rows, row_count: rows.length - 1, filename: `nemis_enrolment_${todayStamp()}.csv` };
+  return { rows, row_count: rows.length - 1, filename: `kemis_enrolment_${todayStamp()}.csv` };
 }
 
-async function nemisSne(svc: any, tenantId: string, _p: any) {
+async function kemisSne(svc: any, tenantId: string, _p: any) {
   const { data } = await svc
     .from("students")
     .select("first_name,last_name,admission_number,gender,sne_category,classes:current_class_id(name)")
@@ -304,10 +304,10 @@ async function nemisSne(svc: any, tenantId: string, _p: any) {
       s.sne_category ?? "",
     ]);
   }
-  return { rows, row_count: rows.length - 1, filename: `nemis_sne_${todayStamp()}.csv` };
+  return { rows, row_count: rows.length - 1, filename: `kemis_sne_${todayStamp()}.csv` };
 }
 
-async function nemisRepeaters(svc: any, tenantId: string, _p: any) {
+async function kemisRepeaters(svc: any, tenantId: string, _p: any) {
   const { data } = await svc
     .from("students")
     .select("first_name,last_name,admission_number,gender,classes:current_class_id(name,grade_level:grade_level_id(code))")
@@ -323,10 +323,10 @@ async function nemisRepeaters(svc: any, tenantId: string, _p: any) {
       s.classes?.name ?? "",
     ]);
   }
-  return { rows, row_count: rows.length - 1, filename: `nemis_repeaters_${todayStamp()}.csv` };
+  return { rows, row_count: rows.length - 1, filename: `kemis_repeaters_${todayStamp()}.csv` };
 }
 
-async function nemisDropouts(svc: any, tenantId: string, p: any) {
+async function kemisDropouts(svc: any, tenantId: string, p: any) {
   const from = p.from ?? "1900-01-01";
   const to = p.to ?? "2999-12-31";
   const { data } = await svc
@@ -346,10 +346,10 @@ async function nemisDropouts(svc: any, tenantId: string, p: any) {
       fmtUsDate(s.exit_date),
     ]);
   }
-  return { rows, row_count: rows.length - 1, filename: `nemis_dropouts_${todayStamp()}.csv` };
+  return { rows, row_count: rows.length - 1, filename: `kemis_dropouts_${todayStamp()}.csv` };
 }
 
-async function nemisTransfers(svc: any, tenantId: string, p: any) {
+async function kemisTransfers(svc: any, tenantId: string, p: any) {
   const from = p.from ?? "1900-01-01";
   const to = p.to ?? "2999-12-31";
   const { data } = await svc
@@ -366,10 +366,10 @@ async function nemisTransfers(svc: any, tenantId: string, p: any) {
       rows.push([s.admission_number ?? "", `${s.first_name} ${s.last_name}`, genderCode(s.gender), s.classes?.name ?? "", "OUT", fmtUsDate(s.transfer_out_date)]);
     }
   }
-  return { rows, row_count: rows.length - 1, filename: `nemis_transfers_${todayStamp()}.csv` };
+  return { rows, row_count: rows.length - 1, filename: `kemis_transfers_${todayStamp()}.csv` };
 }
 
-async function nemisCapitation(svc: any, tenantId: string, _p: any) {
+async function kemisCapitation(svc: any, tenantId: string, _p: any) {
   // Capitation = per-learner-grant. We surface counts per grade with assumed per-capita amount
   // from tenant_settings key "capitation.per_learner_kes" (defaults: PP 1170, Pri 1420, JSS 4000).
   const { data: settings } = await svc.from("tenant_settings").select("value").eq("tenant_id", tenantId).eq("key", "capitation.per_learner_kes").maybeSingle();
@@ -390,7 +390,7 @@ async function nemisCapitation(svc: any, tenantId: string, _p: any) {
     rows.push([b.stage, b.count, b.rate, total]);
   }
   rows.push(["TOTAL", "", "", grand]);
-  return { rows, row_count: rows.length - 1, filename: `nemis_capitation_${todayStamp()}.csv` };
+  return { rows, row_count: rows.length - 1, filename: `kemis_capitation_${todayStamp()}.csv` };
 }
 
 // ---------- TSC ----------
