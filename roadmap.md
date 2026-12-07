@@ -1,4 +1,10 @@
 # Stage 2 roadmap
+## Academic year and term creation
+- [x] Single-current triggers run before the save; date rules for terms and years; Ministry calendar defaults table (Kenya 2027, unverified)
+- [x] Shared year/term rules and screens used by the setup wizard and Academics → Calendar; plain-language errors
+- [x] Rollback-only database trial in a temporary second school (nothing kept); 21 calendar tests pass
+- [ ] Signed-in click-through as Karama and as a real second school (blocked: external unmanaged sign-in)
+- [ ] Attendance registers do not read the school calendar yet, so half-term days are stored but not skipped (outside this brief)
 ## Opening balances (onboarding)
 - [x] Reserved Opening Balance fee item, invoice flag, atomic save rules; trial run on Karama data rolled back (nothing saved)
 - [x] Settings → Onboarding tab (manual + CSV), brought-forward badge, Outstanding sub-line, statement first line
