@@ -8,16 +8,41 @@ export interface GovIdField {
   label: string;
   placeholder?: string;
   hint?: string;
+  /** National exam this index number belongs to; the field shows only for learners in the exam's grade. */
+  exam?: "kpsea" | "kjsea" | "kcse";
+}
+
+export type LearnerLevel = { system: "cbc" | "844"; n: number };
+
+/** "Grade 6", "G6" → CBC grade 6; "Form 4", "F4" → 8-4-4 form 4; anything else is unknown. */
+export function learnerLevel(text?: string | null): LearnerLevel | null {
+  const t = (text ?? "").trim();
+  const g = /^(?:grade|g)\s*(\d{1,2})\b/i.exec(t);
+  if (g) return { system: "cbc", n: Number(g[1]) };
+  const f = /^(?:form|f)\s*([1-6])\b/i.exec(t);
+  return f ? { system: "844", n: Number(f[1]) } : null;
+}
+
+/**
+ * KPSEA is sat in Grade 6 (shown for Grade 6 and above), KJSEA in Grade 9 (Grade 9 only),
+ * KCSE in Grade 12 / Form 4 only. KCPE ended in 2023 and has no field.
+ */
+export function examApplies(exam: NonNullable<GovIdField["exam"]>, level: LearnerLevel | null): boolean {
+  if (!level) return false;
+  if (exam === "kpsea") return level.system === "cbc" && level.n >= 6;
+  if (exam === "kjsea") return level.system === "cbc" && level.n === 9;
+  return (level.system === "cbc" && level.n === 12) || (level.system === "844" && level.n === 4);
 }
 
 export const STUDENT_GOV_ID_FIELDS_BY_COUNTRY: Record<string, GovIdField[]> = {
   KE: [
-    { key: "nemis_upi", label: "NEMIS UPI", placeholder: "6-character UPI", hint: "Unique Personal Identifier" },
+    { key: "kemis_upi", label: "KEMIS UPI", placeholder: "6-character UPI", hint: "Unique Personal Identifier" },
     { key: "birth_certificate_number", label: "Birth Certificate No." },
     { key: "birth_certificate_serial", label: "BC Serial No." },
     { key: "knec_assessment_number", label: "KNEC Assessment No." },
-    { key: "kcpe_index_number", label: "KCPE Index No." },
-    { key: "kcse_index_number", label: "KCSE Index No." },
+    { key: "kpsea_index_number", label: "KPSEA Index No.", exam: "kpsea" },
+    { key: "kjsea_index_number", label: "KJSEA Index No.", exam: "kjsea" },
+    { key: "kcse_index_number", label: "KCSE Index No.", exam: "kcse" },
     { key: "huduma_number", label: "Huduma Number" },
     { key: "national_id_number", label: "National ID (adult learners)" },
   ],
@@ -41,12 +66,21 @@ export const STUDENT_GOV_ID_FIELDS_BY_COUNTRY: Record<string, GovIdField[]> = {
   ],
 };
 
-export function getStudentGovIdFields(countryCode?: string | null): GovIdField[] {
-  if (!countryCode) return STUDENT_GOV_ID_FIELDS_BY_COUNTRY.KE;
-  return STUDENT_GOV_ID_FIELDS_BY_COUNTRY[countryCode.toUpperCase()] ?? [
+/**
+ * Government ID fields for a country. Pass `learner` to leave out exam index numbers that do not
+ * apply to the learner's grade; a number that is already saved is always shown, so nothing is hidden.
+ */
+export function getStudentGovIdFields(
+  countryCode?: string | null,
+  learner?: { grade?: string | null; values?: Record<string, any> | null },
+): GovIdField[] {
+  const all = !countryCode ? STUDENT_GOV_ID_FIELDS_BY_COUNTRY.KE : STUDENT_GOV_ID_FIELDS_BY_COUNTRY[countryCode.toUpperCase()] ?? [
     { key: "national_id_number", label: "National ID Number" },
     { key: "birth_certificate_number", label: "Birth Certificate No." },
   ];
+  if (!learner) return all;
+  const level = learnerLevel(learner.grade);
+  return all.filter((f) => !f.exam || examApplies(f.exam, level) || !!String(learner.values?.[f.key] ?? "").trim());
 }
 
 export const STAFF_GOV_ID_FIELDS_BY_COUNTRY: Record<string, GovIdField[]> = {

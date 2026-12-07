@@ -52,7 +52,7 @@ export default function Landing() {
       <section className="border-b border-border py-16 sm:py-20">
         <div className="mx-auto max-w-[1100px] px-5 sm:px-8">
           <h2 className="max-w-lg text-3xl">Built for the Kenyan school day</h2>
-          <p className="mt-5 max-w-2xl text-md text-muted-foreground">CBC-ready, NEMIS-compatible, and connected to Safaricom Daraja. From the morning register to the last fee payment, Zenith works around the way your school runs.</p>
+          <p className="mt-5 max-w-2xl text-md text-muted-foreground">CBC-ready, KEMIS-ready, and connected to Safaricom Daraja. From the morning register to the last fee payment, Zenith works around the way your school runs.</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-5 text-sm font-medium">
             <span className="border-l-2 border-primary pl-3">CBC<span className="block text-xs font-normal text-muted-foreground">Curriculum-ready</span></span>
             <span className="border-l-2 border-success pl-3">Safaricom M-Pesa<span className="block text-xs font-normal text-muted-foreground">Daraja integration</span></span>

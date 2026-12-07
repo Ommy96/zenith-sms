@@ -44,10 +44,11 @@ const CANONICAL_FIELDS = [
   { value: "emergency_contact_name", label: "Emergency Contact Name" },
   { value: "emergency_contact_phone", label: "Emergency Contact Phone" },
   { value: "emergency_contact_relation", label: "Emergency Contact Relation" },
-  { value: "nemis_upi", label: "NEMIS UPI (KE)" },
+  { value: "kemis_upi", label: "KEMIS UPI (KE)" },
   { value: "birth_certificate_number", label: "Birth Certificate #" },
   { value: "birth_certificate_serial", label: "Birth Certificate Serial" },
-  { value: "kcpe_index_number", label: "KCPE Index # (KE)" },
+  { value: "kpsea_index_number", label: "KPSEA Index # (KE)" },
+  { value: "kjsea_index_number", label: "KJSEA Index # (KE)" },
   { value: "kcse_index_number", label: "KCSE Index # (KE)" },
   { value: "national_id_number", label: "National ID #" },
   { value: "lin", label: "LIN (UG)" },
@@ -56,20 +57,20 @@ const CANONICAL_FIELDS = [
   { value: "status", label: "Status" },
 ];
 
-// NEMIS progression CSV (Kenya) — common header signature
-const NEMIS_HEADERS = new Set([
-  "upi", "nemis upi", "first name", "middle name", "last name",
+// KEMIS progression CSV (Kenya; files exported before 2026 still say "NEMIS UPI") — common header signature
+const KEMIS_HEADERS = new Set([
+  "upi", "kemis upi", "nemis upi", "first name", "middle name", "last name",
   "gender", "date of birth", "birth cert no", "current class", "stream",
 ]);
-function detectNemisProgression(hdrs: string[]): Record<string, string> | null {
+function detectKemisProgression(hdrs: string[]): Record<string, string> | null {
   const lower = hdrs.map((h) => h.trim().toLowerCase());
-  const hits = lower.filter((h) => NEMIS_HEADERS.has(h)).length;
+  const hits = lower.filter((h) => KEMIS_HEADERS.has(h)).length;
   if (hits < 5) return null;
   const map: Record<string, string> = {};
   hdrs.forEach((h) => {
     const k = h.trim().toLowerCase();
     map[h] =
-      k === "upi" || k === "nemis upi" ? "nemis_upi" :
+      k === "upi" || k === "kemis upi" || k === "nemis upi" ? "kemis_upi" :
       k === "first name" ? "first_name" :
       k === "middle name" ? "middle_name" :
       k === "last name" ? "last_name" :
@@ -120,7 +121,7 @@ export default function StudentsImport() {
   const [errors, setErrors] = useState<RowError[]>([]);
   const [importedCount, setImportedCount] = useState(0);
   const [cacheHit, setCacheHit] = useState(false);
-  const [nemisDetected, setNemisDetected] = useState(false);
+  const [kemisDetected, setKemisDetected] = useState(false);
 
   const handleFile = async (file: File) => {
     setFileName(file.name);
@@ -135,13 +136,13 @@ export default function StudentsImport() {
     const hdrs = Object.keys(json[0]);
     setHeaders(hdrs);
     setRows(json);
-    const nemis = detectNemisProgression(hdrs);
-    if (nemis) {
-      setMapping(nemis);
-      setNemisDetected(true);
+    const kemis = detectKemisProgression(hdrs);
+    if (kemis) {
+      setMapping(kemis);
+      setKemisDetected(true);
       setCacheHit(false);
     } else {
-      setNemisDetected(false);
+      setKemisDetected(false);
       await suggestMapping(hdrs, json.slice(0, 3));
     }
     setStep("mapping");
@@ -336,9 +337,9 @@ export default function StudentsImport() {
                   <CheckCircle2 className="h-3 w-3" /> Cached mapping
                 </Badge>
               )}
-              {nemisDetected && (
+              {kemisDetected && (
                 <Badge className="bg-primary/10 text-primary border-primary/20 gap-1">
-                  <CheckCircle2 className="h-3 w-3" /> NEMIS file detected
+                  <CheckCircle2 className="h-3 w-3" /> KEMIS file detected
                 </Badge>
               )}
             </div>

@@ -77,7 +77,6 @@ export default function StudentEdit() {
   const { profile } = useAuth();
   const { tenant, can } = useTenant();
   const country = tenant?.country_code ?? "KE";
-  const govFields = useMemo(() => getStudentGovIdFields(country), [country]);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -98,7 +97,11 @@ export default function StudentEdit() {
 
   // Guardians (junction rows hydrated with guardian record)
   const [guardians, setGuardians] = useState<AnyObj[]>([]);
-  const [classes, setClasses] = useState<Array<{ id: string; name: string; grade_level: string | null }>>([]);
+  const [classes, setClasses] = useState<Array<{ id: string; name: string; grade_level: string | null; grade_levels?: { name: string } | null }>>([]);
+  // Exam index numbers show only for the learner's grade: the chosen class's grade level, else the grade on the record.
+  const chosenClass = classes.find((c) => c.id === academic.current_class_id);
+  const learnerGrade = chosenClass?.grade_levels?.name || chosenClass?.grade_level || student?.grade || academic.admission_grade;
+  const govFields = getStudentGovIdFields(country, { grade: learnerGrade, values: gov });
 
   const canEdit = can("students.edit");
 
@@ -116,7 +119,7 @@ export default function StudentEdit() {
           .eq("student_id", id),
         supabase
           .from("classes")
-          .select("id, name, grade_level")
+          .select("id, name, grade_level, grade_levels:grade_level_id(name)")
           .eq("tenant_id", profile.tenant_id)
           .order("name"),
       ]);

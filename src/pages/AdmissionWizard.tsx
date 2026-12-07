@@ -48,7 +48,6 @@ export default function AdmissionWizard() {
   const { tenant } = useTenant();
   const tenantId = tenant?.id ?? profile?.tenant_id;
   const country = tenant?.country_code ?? "KE";
-  const govFields = getStudentGovIdFields(country);
 
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -76,6 +75,12 @@ export default function AdmissionWizard() {
     current_class_id: "", admission_date: new Date().toISOString().slice(0, 10),
   });
   const [files, setFiles] = useState<File[]>([]);
+
+  // Exam index numbers show only for the learner's grade (chosen class, else the admission grade typed in).
+  const govFields = getStudentGovIdFields(country, {
+    grade: classes.find((c) => c.id === assignment.current_class_id)?.grade_level || academic.admission_grade,
+    values: govIds,
+  });
 
   useEffect(() => {
     if (!tenantId) return;

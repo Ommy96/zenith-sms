@@ -3,7 +3,7 @@
 Zenith is a modern, multi-tenant school management system for African schools.
 It unifies academics, finance, communication, compliance, and parent
 engagement into a single SaaS-grade product, with built-in support for
-Kenyan curricula (CBC & 8-4-4), M-Pesa reconciliation, NEMIS/TSC filings,
+Kenyan curricula (CBC & 8-4-4), M-Pesa reconciliation, KEMIS/TSC filings,
 and Kenyan PAYE/SHIF/NSSF/Housing Levy payroll.
 
 ## What is Zenith

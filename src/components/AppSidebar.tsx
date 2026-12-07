@@ -64,7 +64,7 @@ const sections: NavSection[] = [
     // { title: "Inventory", tKey: "nav.inventory", url: "/inventory", icon: Package, perm: "inventory.view" },
   ]},
   { label: "Compliance", items: [
-    { title: "NEMIS (KE)", url: "/integrations/nemis", icon: Database, perm: "settings.manage" },
+    { title: "KEMIS (KE)", url: "/integrations/kemis", icon: Database, perm: "students.view" },
     { title: "TSC (KE)", url: "/integrations/tsc", icon: GradCap, perm: "settings.manage" },
     { title: "Statutory Filings", url: "/compliance/statutory", icon: ShieldCheck, perm: "payroll.manage" },
     { title: "Audit Reports", url: "/compliance/audit-reports", icon: ClipboardCheck, perm: "reports.view" },

@@ -74,7 +74,7 @@ const FeeRisk = lazy(() => import("./pages/FeeRisk"));
 const OcrGrader = lazy(() => import("./pages/OcrGrader"));
 const AdmissionScreener = lazy(() => import("./pages/AdmissionScreener"));
 const FaceAttendance = lazy(() => import("./pages/FaceAttendance"));
-const NemisPage = lazy(() => import("./pages/integrations/Nemis"));
+const KemisPage = lazy(() => import("./pages/integrations/Kemis"));
 const TscPage = lazy(() => import("./pages/integrations/Tsc"));
 const StatutoryFilingsPage = lazy(() => import("./pages/integrations/StatutoryFilings"));
 const UgandaPage = lazy(() => import("./pages/integrations/Uganda"));
@@ -304,7 +304,9 @@ function AppRoutes() {
       <Route path="/examinations/ocr" element={<ProtectedRoute><DashboardLayout><OcrGrader /></DashboardLayout></ProtectedRoute>} />
       <Route path="/admissions/screener" element={<ProtectedRoute><DashboardLayout><AdmissionScreener /></DashboardLayout></ProtectedRoute>} />
       <Route path="/attendance/face" element={<ProtectedRoute><DashboardLayout><FaceAttendance /></DashboardLayout></ProtectedRoute>} />
-      <Route path="/integrations/nemis" element={<ProtectedRoute><DashboardLayout><NemisPage /></DashboardLayout></ProtectedRoute>} />
+      <Route path="/integrations/kemis" element={<ProtectedRoute><DashboardLayout><RequirePermission permission="students.view"><KemisPage /></RequirePermission></DashboardLayout></ProtectedRoute>} />
+      {/* Old bookmark: the register was renamed from NEMIS to KEMIS in January 2026. */}
+      <Route path="/integrations/nemis" element={<Navigate to="/integrations/kemis" replace />} />
       <Route path="/integrations/tsc" element={<ProtectedRoute><DashboardLayout><TscPage /></DashboardLayout></ProtectedRoute>} />
       <Route path="/integrations/uganda" element={<ProtectedRoute><DashboardLayout><UgandaPage /></DashboardLayout></ProtectedRoute>} />
       <Route path="/integrations/tanzania" element={<ProtectedRoute><DashboardLayout><TanzaniaPage /></DashboardLayout></ProtectedRoute>} />

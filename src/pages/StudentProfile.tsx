@@ -70,7 +70,7 @@ export default function StudentProfile() {
 
       const [{ data: sg }, { data: cls }, { data: inv }, { data: pay }, { data: act }, { data: dd }, { data: att }, { data: ex }] = await Promise.all([
         supabase.from("student_guardians").select("*, guardian:guardians!student_guardians_guardian_id_fkey(*)").eq("student_id", id),
-        s.current_class_id ? supabase.from("classes").select("*").eq("id", s.current_class_id).maybeSingle() : Promise.resolve({ data: null }),
+        s.current_class_id ? supabase.from("classes").select("*, grade_levels:grade_level_id(code, name)").eq("id", s.current_class_id).maybeSingle() : Promise.resolve({ data: null }),
         supabase.from("invoices").select("*, terms:term_id(name), academic_years:academic_year_id(name)").eq("tenant_id", s.tenant_id).eq("student_id", id).order("created_at", { ascending: false }).limit(50),
         supabase.from("payments").select("*").eq("tenant_id", s.tenant_id).eq("student_id", id).order("paid_at", { ascending: false }).limit(50),
         supabase.from("student_activity").select("*").eq("student_id", id).order("occurred_at", { ascending: false }).limit(50),
@@ -121,7 +121,10 @@ export default function StudentProfile() {
   if (!student) return null;
 
   const initials = `${student.first_name?.[0] || ""}${student.last_name?.[0] || ""}`.toUpperCase();
-  const govFields = getStudentGovIdFields(tenant?.country_code);
+  // Exam index numbers show only for the learner's grade: the class's grade level, else the grade on the record.
+  const learnerGrade = classRow?.grade_levels?.name || classRow?.grade_level || student.grade;
+  const govFields = getStudentGovIdFields(tenant?.country_code, { grade: learnerGrade, values: student });
+  const missingKeys = (searchParams.get("missing") ?? "").split(",").filter(Boolean);
   const age = student.date_of_birth ? Math.floor((Date.now() - new Date(student.date_of_birth).getTime()) / (365.25 * 24 * 3600 * 1000)) : null;
   const balance = invoices
     .filter((i: any) => !["void","cancelled"].includes(i.status))
@@ -410,6 +413,7 @@ export default function StudentProfile() {
                 cardKey="govids" editingKey={editingKey} setEditingKey={setEditingKey}
                 canEdit={canEditStudent} onSaved={onStudentSaved}
                 fields={govFields.map(f => ({ key: f.key, label: f.label, placeholder: f.placeholder }))}
+                highlightKeys={missingKeys}
               />
               <Card className="p-5">
                 <h3 className="text-sm font-semibold flex items-center gap-2 mb-3"><GraduationCap className="h-4 w-4" /> Academic snapshot</h3>

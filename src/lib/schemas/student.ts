@@ -136,24 +136,25 @@ export const specialNeedsSectionSchema = z.object({
 
 /**
  * Country-aware government ID schema.
- * Kenya NEMIS UPI must be exactly 6 chars when present; everything else is
+ * Kenya KEMIS UPI must be exactly 6 chars when present; everything else is
  * free-form. Country detection happens at the call site (uses tenant.country_code).
  */
 export const governmentIdsSectionSchema = z.object({
   // Kenya
-  nemis_upi: z
+  kemis_upi: z
     .preprocess(
       emptyToUndef,
       z
         .string()
         .trim()
-        .length(6, "NEMIS UPI must be exactly 6 characters")
+        .length(6, "KEMIS UPI must be exactly 6 characters")
         .optional(),
     ),
   birth_certificate_number: optStr(40),
   birth_certificate_serial: optStr(40),
   knec_assessment_number: optStr(40),
-  kcpe_index_number: optStr(40),
+  kpsea_index_number: optStr(40),
+  kjsea_index_number: optStr(40),
   kcse_index_number: optStr(40),
   huduma_number: optStr(40),
   national_id_number: optStr(40),

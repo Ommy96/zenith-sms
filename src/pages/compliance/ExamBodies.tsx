@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { GraduationCap, Upload } from "lucide-react";
 
 const BODIES = [
-  { code: "knec", name: "KNEC (Kenya)", exams: ["KCPE", "KCSE", "KPSEA"] },
+  { code: "knec", name: "KNEC (Kenya)", exams: ["KPSEA", "KJSEA", "KCSE"] },
   { code: "uneb", name: "UNEB (Uganda)", exams: ["PLE", "UCE", "UACE"] },
   { code: "necta", name: "NECTA (Tanzania)", exams: ["PSLE", "CSEE", "ACSEE"] },
   { code: "reb", name: "REB (Rwanda)", exams: ["P6", "S3", "S6"] },

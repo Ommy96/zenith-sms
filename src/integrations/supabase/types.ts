@@ -6534,9 +6534,11 @@ export type Database = {
           insurance_policy_number: string | null
           insurance_provider: string | null
           is_repeater: boolean
-          kcpe_index_number: string | null
           kcse_index_number: string | null
+          kemis_upi: string | null
+          kjsea_index_number: string | null
           knec_assessment_number: string | null
+          kpsea_index_number: string | null
           last_medical_checkup: string | null
           last_name: string
           learner_category:
@@ -6550,7 +6552,6 @@ export type Database = {
           national_id_number: string | null
           nationality: string | null
           necta_index_number: string | null
-          nemis_upi: string | null
           nhif_or_shif_number: string | null
           notes: string | null
           phone: string | null
@@ -6628,9 +6629,11 @@ export type Database = {
           insurance_policy_number?: string | null
           insurance_provider?: string | null
           is_repeater?: boolean
-          kcpe_index_number?: string | null
           kcse_index_number?: string | null
+          kemis_upi?: string | null
+          kjsea_index_number?: string | null
           knec_assessment_number?: string | null
+          kpsea_index_number?: string | null
           last_medical_checkup?: string | null
           last_name: string
           learner_category?:
@@ -6644,7 +6647,6 @@ export type Database = {
           national_id_number?: string | null
           nationality?: string | null
           necta_index_number?: string | null
-          nemis_upi?: string | null
           nhif_or_shif_number?: string | null
           notes?: string | null
           phone?: string | null
@@ -6721,9 +6723,11 @@ export type Database = {
           insurance_policy_number?: string | null
           insurance_provider?: string | null
           is_repeater?: boolean
-          kcpe_index_number?: string | null
           kcse_index_number?: string | null
+          kemis_upi?: string | null
+          kjsea_index_number?: string | null
           knec_assessment_number?: string | null
+          kpsea_index_number?: string | null
           last_medical_checkup?: string | null
           last_name?: string
           learner_category?:
@@ -6737,7 +6741,6 @@ export type Database = {
           national_id_number?: string | null
           nationality?: string | null
           necta_index_number?: string | null
-          nemis_upi?: string | null
           nhif_or_shif_number?: string | null
           notes?: string | null
           phone?: string | null
@@ -6972,11 +6975,11 @@ export type Database = {
           email: string | null
           id: string
           is_demo: boolean
+          kemis_code: string | null
           locale: string
           logo_url: string | null
           motto: string | null
           name: string
-          nemis_code: string | null
           phone: string | null
           primary_color: string | null
           registration_number: string | null
@@ -6999,11 +7002,11 @@ export type Database = {
           email?: string | null
           id?: string
           is_demo?: boolean
+          kemis_code?: string | null
           locale?: string
           logo_url?: string | null
           motto?: string | null
           name: string
-          nemis_code?: string | null
           phone?: string | null
           primary_color?: string | null
           registration_number?: string | null
@@ -7025,11 +7028,11 @@ export type Database = {
           email?: string | null
           id?: string
           is_demo?: boolean
+          kemis_code?: string | null
           locale?: string
           logo_url?: string | null
           motto?: string | null
           name?: string
-          nemis_code?: string | null
           phone?: string | null
           primary_color?: string | null
           registration_number?: string | null
